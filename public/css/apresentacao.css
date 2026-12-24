@@ -1,0 +1,95 @@
+/* ===== Professores, texto e login ===== */
+
+/* ---------- apresentação (foto | texto | login) ---------- */
+.hero-section {
+  position: relative;
+  padding: 64px 0 80px;
+  background:
+    radial-gradient(720px 440px at 16% 30%, rgba(249, 115, 22, .17), transparent 65%),
+    radial-gradient(560px 380px at 94% 85%, rgba(249, 115, 22, .09), transparent 70%),
+    linear-gradient(180deg, #202124 0%, #25262a 100%);
+}
+.hero {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 360px;
+  gap: 40px;
+  align-items: center;
+}
+.profs { display: grid; grid-template-columns: repeat(2, 340px); gap: 20px; }
+.prof-name { font-family: var(--font-head); font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 6px; }
+.prof-card {
+  position: relative;
+  background: linear-gradient(160deg, #353841, var(--card));
+  border: 1px solid rgba(249, 115, 22, .35);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4), 0 0 60px rgba(249, 115, 22, .12);
+}
+.prof-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--orange);
+  display: block;
+}
+.prof-card .tag { margin-top: 2px; }
+.hero-copy h1 {
+  font-family: var(--font-head);
+  font-size: clamp(40px, 5vw, 68px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  margin: 12px 0 14px;
+}
+.hero-copy h1 .accent { text-shadow: 0 0 30px rgba(249, 115, 22, .45); }
+.lead { font-size: 17px; color: #d6d8dd; margin: 0 0 18px; max-width: 560px; }
+.chips-row { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-row li {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  padding: 6px 12px; border-radius: 999px;
+}
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-actions button { padding: 12px 20px; }
+
+.auth-card {
+  background: linear-gradient(180deg, #353841, var(--card));
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+.auth-card h2 { margin: 10px 0 8px; font-family: var(--font-head); font-size: 30px; text-transform: uppercase; letter-spacing: .02em; }
+.sep { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+.form-grid { display: grid; gap: 12px; margin-top: 14px; }
+.form-msg { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: #fca5a5; }
+.form-msg.ok { color: #86efac; }
+
+/* telas médias: professores | texto, e o login numa linha abaixo */
+@media (max-width: 1679px) {
+  .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .auth-card { grid-column: 1 / -1; width: 100%; max-width: 520px; justify-self: center; }
+}
+/* telas menores: tudo em coluna */
+@media (max-width: 1239px) {
+  .hero-section { padding: 40px 0 60px; }
+  .hero { grid-template-columns: 1fr; gap: 28px; }
+  .profs { justify-self: center; }
+  .hero-copy { text-align: center; }
+  .lead { margin-left: auto; margin-right: auto; }
+  .chips-row, .hero-actions { justify-content: center; }
+}
+@media (max-width: 739px) {
+  .profs { grid-template-columns: 1fr; max-width: 420px; width: 100%; }
+}
+
+.google-btn { background: #fff; color: #1f1f1f; border-color: #fff; font-weight: 700; }
+.auth-or { text-align: center; margin: 12px 0 8px; }

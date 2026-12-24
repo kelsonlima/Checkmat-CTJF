@@ -1,0 +1,29 @@
+/* ===== Ajustes pontuais (antes eram style="" dentro do HTML) ===== */
+
+.u-mt-0 { margin-top: 0 !important; }
+.u-mt-4 { margin-top: 4px !important; }
+.u-mt-8 { margin-top: 8px !important; }
+.u-mt-10 { margin-top: 10px !important; }
+.u-mt-14 { margin-top: 14px !important; }
+.u-mt-16 { margin-top: 16px !important; }
+.u-mt-22 { margin-top: 22px !important; }
+.u-mt-24 { margin-top: 24px !important; }
+.u-mt-28 { margin-top: 28px !important; }
+.u-mt-30 { margin-top: 30px !important; }
+.u-mt-auto { margin-top: auto !important; }
+.u-mb-4 { margin-bottom: 4px !important; }
+.u-m-0 { margin: 0 !important; }
+.u-m-0-0-6 { margin: 0 0 6px !important; }
+.u-m-0-0-10 { margin: 0 0 10px !important; }
+.u-text-13 { font-size: 13px !important; }
+.u-text-14 { font-size: 14px !important; }
+.u-text-16 { font-size: 16px !important; }
+.u-full { width: 100% !important; }
+.u-align-start { align-items: start !important; }
+.u-align-center { align-items: center !important; }
+.u-justify-start { justify-content: flex-start !important; }
+.u-justify-end { justify-content: flex-end !important; }
+.u-justify-between { justify-content: space-between !important; }
+.btn-small { font-size: 13px !important; padding: 8px 12px !important; }
+.btn-copy { padding: 4px 10px !important; margin-left: 6px !important; }
+.btn-import { border: 1px solid var(--border) !important; padding: 10px 14px !important; border-radius: 8px !important; cursor: pointer !important; }

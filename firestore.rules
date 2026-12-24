@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada pessoa só consegue consultar se o PRÓPRIO e-mail é de administrador.
+    // Administradores são cadastrados somente pelo console do Firebase.
+    match /admins/{email} {
+      allow get: if request.auth != null
+        && request.auth.token.email == email
+        && request.auth.token.email_verified == true;
+      allow list, write: if false;
+    }
+    // Todo o resto fica fechado até os dados do site irem para o Firestore.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

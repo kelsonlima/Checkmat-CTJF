@@ -1,0 +1,57 @@
+CHECKMAT CTJF — SITE
+
+ADMINISTRADOR (jeito mais simples)
+Abra public/js/firebase/config.js, escreva o seu e-mail Google em adminEmails,
+salve e recarregue o site. Com isso, a coleção "admins" é opcional.
+
+CHECK-IN FACIAL E GRADUAÇÃO
+- Cadastrar rosto: entre como administrador > Alunos e Matrículas > "Cadastrar rosto".
+- Check-in: na página inicial, "Check-in por reconhecimento facial". Uma presença por dia.
+- Graduação: Painel > Graduação > "+1 grau" ou "Nova faixa". O contador volta para 70.
+- A câmera e o reconhecimento precisam de internet e do site aberto pelo INICIAR.
+- O reconhecimento é simples: uma foto do aluno pode enganá-lo. Use no aparelho da recepção.
+- O backup JSON inclui os dados dos rostos; guarde-o com cuidado.
+
+COMO RODAR
+1. Extraia o ZIP inteiro.
+2. Instale o Node.js, versão LTS (https://nodejs.org), só na primeira vez.
+3. Dê dois cliques em INICIAR-Windows.bat (no Mac, INICIAR-Mac.command).
+   O navegador abre em http://localhost:5500. Deixe a janela preta aberta.
+Também dá para rodar pelo terminal, nesta pasta: npm run dev
+
+CONFIGURAR O FIREBASE (uma vez, no console do projeto checkmat-ctjf)
+1. Authentication > Sign-in method: ative "Google".
+2. Authentication > Settings > Authorized domains: confira se há "localhost"
+   (se não houver, adicione).
+3. Firestore Database > Regras: cole o conteúdo de firestore.rules e publique.
+   Atenção: isso substitui as regras atuais.
+4. Firestore Database > Dados: crie a coleção "admins" e um documento cujo ID é o
+   e-mail Google do administrador, em minúsculas (ex.: professor@gmail.com).
+   Pode colocar um campo qualquer, como nome.
+
+PUBLICAR NA INTERNET (opcional)
+   npx firebase-tools login
+   npm run deploy
+
+ACESSO
+- Administrador: botão "Entrar com Google" (conta cadastrada em "admins").
+  A senha antiga admin / ctjf2026 não existe mais.
+- Aluno novo: "Entrar com Google" e completa a matrícula, ou CPF + senha.
+- Aluno antigo: entra com CPF + senha e clica em "Vincular conta Google".
+- "Redefinir senha" no painel também desvincula a conta Google do aluno.
+
+IMPORTANTE
+Os dados (alunos, pagamentos, estoque) AINDA ficam no navegador (localStorage).
+O Firebase, por enquanto, faz só o login. Um aluno matriculado no celular não
+aparece no painel do professor. Não coloque dados reais em um site publicado antes
+de migrar os dados para o Firestore. Faça backups em "Segurança e Backup".
+
+ARQUIVOS
+  public/index.html   estrutura da página
+  public/css/         estilos, um arquivo por parte do site
+  public/js/          funcionalidades, um arquivo por assunto
+  public/js/firebase/ configuração do Firebase e login com Google
+  public/assets/img/  fotos dos professores
+  servidor.js         servidor local
+  firestore.rules     regras de segurança do banco
+  firebase.json       configuração de publicação

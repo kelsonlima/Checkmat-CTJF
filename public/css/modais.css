@@ -1,0 +1,52 @@
+/* ===== Janelas de matrícula e tela do aluno ===== */
+
+/* ---------- modais ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(16, 17, 19, .78);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 20px; z-index: 50; overflow-y: auto;
+}
+.modal {
+  width: 100%; max-width: 440px;
+  background: linear-gradient(180deg, #353841, var(--card));
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: 18px;
+  padding: 24px;
+}
+.modal h2 { margin: 0 0 8px; font-family: var(--font-head); font-size: 28px; text-transform: uppercase; }
+.modal-lg { max-width: 640px; margin: 20px auto; }
+.row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.reg-title { margin: 18px 0 8px; font-size: 15px; color: var(--orange); }
+.photo-pick { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pick-btn { display: inline-block; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+.avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--orange); background: var(--card); }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.consent input { width: auto; margin-top: 3px; }
+
+/* tela do aluno cadastrado */
+.stu-hero { text-align: center; }
+.stu-photo { width: 150px; height: 190px; object-fit: cover; border-radius: 12px; border: 3px solid var(--orange); background: var(--bg); box-shadow: 0 0 40px rgba(249, 115, 22, .2); }
+.stu-initials { width: 150px; height: 190px; margin: 0 auto; border-radius: 12px; border: 3px solid var(--orange); background: var(--bg);
+  display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800; color: var(--orange); }
+.stu-hero h2 { margin: 14px 0 4px; font-size: 32px; }
+.belt-wrap { margin: 16px auto 6px; max-width: 360px; }
+.belt-bar { height: 22px; border-radius: 4px; border: 1px solid var(--border); position: relative; }
+.belt-tip { position: absolute; right: 18px; top: 0; bottom: 0; min-width: 62px; display: flex; justify-content: center; align-items: stretch; gap: 4px; padding: 0 5px; background: #111; }
+.belt-tip i { width: 5px; background: #fff; }
+.belt-Preta .belt-tip { background: #b91c1c; }
+.belt-name { font-size: 20px; font-weight: 800; margin-top: 8px; }
+.stu-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px 0; text-align: left; }
+.stu-info .kpi strong { font-size: 18px; }
+.pay-note { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--orange); border-radius: 10px; padding: 12px 14px; text-align: left; font-size: 14px; }
+
+.countdown { text-align: center; margin: 14px 0 0; }
+.countdown strong { display: block; font-family: var(--font-head); font-size: 64px; line-height: 1; color: var(--orange); }
+.countdown span { color: var(--muted); }
+
+/* reconhecimento facial */
+#faceModal { z-index: 60; }
+#faceVideo { width: 100%; border-radius: 12px; background: #000; transform: scaleX(-1); }
+#faceMsg { text-align: center; font-weight: 700; min-height: 3em; }

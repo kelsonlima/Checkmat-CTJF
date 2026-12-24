@@ -1,0 +1,19 @@
+/* ===== Cartões de plano ===== */
+
+/* planos: lista do que inclui */
+.plan-card { display: flex; flex-direction: column; align-items: center; position: relative; }
+.plan-card.featured { border-color: var(--orange); box-shadow: 0 0 40px rgba(249, 115, 22, .16); }
+.plan-ribbon {
+  position: absolute; top: -12px; right: 16px;
+  background: var(--orange); color: #202124; font-size: 11px; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+}
+.plan-price small { font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.plan-features { list-style: none; padding: 0; margin: 14px 0 22px; width: 100%; text-align: left; display: grid; gap: 9px; }
+.plan-features li { position: relative; padding-left: 26px; font-size: 14.5px; color: #e3e5e9; }
+.plan-features li::before {
+  content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(249, 115, 22, .18); color: var(--orange); font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.plans-editor textarea { resize: vertical; }

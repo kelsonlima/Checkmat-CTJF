@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkmat CTJF — Sistema de Gestão de Jiu-Jitsu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+  <link rel="stylesheet" href="css/topo.css" />
+  <link rel="stylesheet" href="css/apresentacao.css" />
+  <link rel="stylesheet" href="css/secoes.css" />
+  <link rel="stylesheet" href="css/modais.css" />
+  <link rel="stylesheet" href="css/painel.css" />
+  <link rel="stylesheet" href="css/planos.css" />
+  <link rel="stylesheet" href="css/utilitarios.css" />
+</head>
+<body>
+
+  <!-- LANDING PAGE -->
+  <section id="landing">
+    <header class="topbar">
+      <a class="brand" href="#inicio"><span class="brand-mark"></span><span>CHECKMAT <b>CTJF</b></span></a>
+      <nav class="top-nav" aria-label="Seções do site">
+        <a href="#inicio">Início</a>
+        <a href="#sobre">Diferenciais</a>
+        <a href="#plans">Planos</a>
+        <a href="#matricula">Matrícula</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="btn-primary" data-click="openLogin">ENTRAR</button>
+      </div>
+    </header>
+
+    <!-- APRESENTAÇÃO: foto à esquerda, texto ao lado, login à direita -->
+    <section class="hero-section" id="inicio">
+      <div class="hero">
+        <div class="profs">
+          <div class="prof-card">
+            <img id="profImg0" class="prof-photo" src="assets/img/professor.webp" alt="Foto do Prof. Jardson, Checkmat CTJF" />
+            <h3 id="profName0" class="prof-name">Prof. Jardson</h3>
+            <span class="tag">Professor Responsável</span>
+            <div class="u-mt-10 admin-only">
+              <label class="btn-small btn-primary pick-btn">
+                Trocar foto
+                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="0" />
+              </label>
+            </div>
+          </div>
+          <div class="prof-card">
+            <img id="profImg1" class="prof-photo" src="assets/img/professor-esau.webp" alt="Foto do Prof. Esau, Checkmat CTJF" />
+            <h3 id="profName1" class="prof-name">Prof. Esau</h3>
+            <span class="tag">Professor Responsável</span>
+            <div class="u-mt-10 admin-only">
+              <label class="btn-small btn-primary pick-btn">
+                Trocar foto
+                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="1" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <span class="tag">Jiu-Jitsu Brasileiro</span>
+          <h1>Quem somos <span class="accent">nós?</span></h1>
+          <p id="aboutText" class="lead">
+            A Checkmat CTJF é uma equipe dedicada ao ensino técnico, disciplinado e competitivo do Jiu-Jitsu.
+          </p>
+          <ul class="chips-row">
+            <li>Acompanhamento individual</li>
+            <li>Controle de frequência</li>
+            <li>70 aulas por graduação</li>
+          </ul>
+          <div class="hero-actions">
+            <button class="btn-wa" data-click="openProfWhatsApp" data-arg="matricula">Quero me matricular</button>
+            <button class="btn-primary" data-click="openLogin">Entrar</button>
+            <button class="admin-only" data-click="toggleEditAbout">Editar apresentação</button>
+          </div>
+          <div id="aboutEditor" class="u-mt-14 hidden admin-only">
+            <textarea id="aboutInput" rows="3"></textarea>
+            <div class="row">
+              <button class="btn-primary" data-click="saveAbout">Salvar texto</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="auth-card" id="authCard">
+          <span class="tag">Área do Aluno</span>
+          <h2>Entrar</h2>
+          <p class="u-text-14 u-mt-0 muted">Entre com sua conta Google, ou com CPF e senha. Se ainda não tem cadastro, você faz a matrícula.</p>
+          <button class="u-full btn-wa" data-click="openCheckin">Check-in por reconhecimento facial</button>
+          <hr class="sep" />
+          <button class="u-full google-btn" data-click="loginGoogle">Entrar com Google</button>
+          <p class="u-text-13 muted auth-or">ou use CPF e senha</p>
+          <div class="form-grid">
+            <label class="field"><span>CPF</span><input id="authId" placeholder="000.000.000-00" autocomplete="username" data-input="onAuthIdInput" data-enter="focusPassword" /></label>
+            <label class="field"><span>Senha</span><input id="authPass" type="password" autocomplete="current-password" data-enter="authSubmit" /></label>
+          </div>
+          <button class="u-full u-mt-14 btn-primary" data-click="authSubmit">Entrar</button>
+          <p id="authMsg" class="form-msg"></p>
+          <hr class="sep" />
+          <p class="u-text-14 u-m-0-0-10 muted">Ainda não é aluno?</p>
+          <button class="u-full btn-wa" data-click="openRegister">Fazer minha matrícula</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DIFERENCIAIS -->
+    <section class="band" id="sobre">
+      <div class="container">
+        <div class="section-head">
+          <span class="tag">Por que a Checkmat CTJF</span>
+          <h2>Evolução <span class="accent">acompanhada</span> de perto</h2>
+          <p class="muted">Ensino técnico e disciplinado, com gestão transparente do seu progresso no tatame.</p>
+        </div>
+        <div class="features">
+          <article class="feature"><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></div><h3>Acompanhamento individual</h3><p class="muted">Cada aluno tem sua evolução registrada e acompanhada pelo professor.</p></article>
+          <article class="feature"><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg></div><h3>Controle de frequência</h3><p class="muted">Presença registrada em cada treino, com histórico completo.</p></article>
+          <article class="feature"><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></div><h3>70 aulas por graduação</h3><p class="muted">Um ciclo claro de 70 aulas para a troca de faixa, com progresso visível.</p></article>
+          <article class="feature"><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><h3>Gestão transparente</h3><p class="muted">Plano, vencimento e pagamentos organizados e fáceis de consultar.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section class="band band-alt" id="plans">
+      <div class="container">
+        <div class="section-head">
+          <span class="tag">Planos</span>
+          <h2>Escolha seu <span class="accent">plano</span></h2>
+          <p class="muted">Escolha o plano e fale direto com o professor pelo WhatsApp para se matricular ou tirar dúvidas.</p>
+        </div>
+        <div id="plansGrid" class="plans-grid"></div>
+
+        <div class="pay-box">
+          <h3>Formas de pagamento</h3>
+          <div class="pay-chips">
+            <span class="chip">Pix</span>
+            <span class="chip">Cartão</span>
+            <span class="chip">Dinheiro</span>
+          </div>
+          <p id="pixInfo" class="muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO SE MATRICULAR -->
+    <section class="band" id="matricula">
+      <div class="container">
+        <div class="section-head">
+          <span class="tag">Matrícula</span>
+          <h2>Como <span class="accent">começar</span></h2>
+        </div>
+        <div class="steps">
+          <article class="step"><span class="step-n">1</span><h3>Informe seu CPF</h3><p class="muted">No cartão de login, digite seu CPF. Se for novo, abrimos sua matrícula.</p></article>
+          <article class="step"><span class="step-n">2</span><h3>Escolha plano e pagamento</h3><p class="muted">Básico, Gold ou Diamante, pagando por Pix, cartão ou dinheiro.</p></article>
+          <article class="step"><span class="step-n">3</span><h3>Comece a treinar</h3><p class="muted">Pronto: você faz parte da Checkmat CTJF e acompanha sua faixa e suas aulas.</p></article>
+        </div>
+        <div class="center-row">
+          <button class="btn-wa btn-lg" data-click="openRegister">Fazer minha matrícula</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="cta-band" id="contato">
+      <div class="container">
+        <h2>Fale direto com o <span class="accent">professor</span></h2>
+        <p class="muted">Tire dúvidas sobre planos, valores, horários das aulas e matrícula.</p>
+        <button class="btn-wa btn-lg" data-click="openProfWhatsApp" data-arg="matricula">Chamar no WhatsApp</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container foot-row">
+        <div class="brand"><span class="brand-mark"></span><span>CHECKMAT <b>CTJF</b></span></div>
+        <p class="muted">Jiu-Jitsu Brasileiro • WhatsApp <span id="footerWa"></span> • © <span id="footerYear"></span> Checkmat CTJF</p>
+      </div>
+    </footer>
+
+    <a id="waFloat" class="wa-float" href="https://wa.me/5583996769267?text=Ol%C3%A1%2C%20professor%20Jardson%21%20Tudo%20bem%3F%20Tenho%20interesse%20em%20me%20matricular%20na%20Checkmat%20CTJF%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20planos%2C%20valores%2C%20hor%C3%A1rios%20das%20aulas%20e%20como%20funciona%20a%20matr%C3%ADcula.%20Poderia%20me%20passar%20essas%20informa%C3%A7%C3%B5es%2C%20por%20favor%3F" target="_blank" rel="noopener noreferrer" aria-label="Falar com o professor Jardson no WhatsApp" title="Falar com o professor no WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    </a>
+  </section>
+
+  <!-- MODAIS DO ALUNO -->
+  <div id="regModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <h2>Matrícula Checkmat CTJF</h2>
+      <p id="regNote" class="u-m-0-0-6 u-text-14 muted">Preencha seus dados para fazer parte da equipe.</p>
+
+      <h3 class="reg-title">Dados pessoais</h3>
+      <div class="cols-2">
+        <label class="field"><span>Nome completo *</span><input id="regName" autocomplete="name" /></label>
+        <label class="field"><span>CPF *</span><input id="regCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
+        <label class="field"><span>Data de nascimento *</span><input id="regBirth" type="date" /></label>
+        <label class="field"><span>Telefone / WhatsApp *</span><input id="regPhone" inputmode="tel" placeholder="(83) 99999-9999" /></label>
+      </div>
+
+      <h3 class="reg-title">Sua foto</h3>
+      <div class="photo-pick">
+        <img id="regPhotoPreview" class="avatar hidden" alt="Prévia da foto" />
+        <label class="btn-primary pick-btn">
+          Escolher / tirar foto
+          <input id="regPhoto" type="file" accept="image/*" class="hidden" data-change="onRegPhoto" />
+        </label>
+      </div>
+
+      <div id="regPlanBox">
+        <h3 class="reg-title">Matrícula e mensalidade</h3>
+        <div class="cols-2">
+          <label class="field"><span>Faixa Adultos</span>
+            <select id="regBelt"><option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option></select>
+          </label>
+          <label class="field"><span>Faixa Kids</span>
+            <select id="regKidsBelt">
+              <option>Branca</option><option>Cinza e branca</option><option>Cinza</option><option>Cinza e preta</option>
+              <option>Amarela e branca</option><option>Amarela</option><option>Amarela e preta</option>
+              <option>Laranja e branca</option><option>Laranja</option><option>Laranja e preta</option>
+              <option>Verde e branca</option><option>Verde</option><option>Verde e preta</option>
+            </select>
+          </label>
+          <label class="field"><span>Plano</span><select id="regPlan" data-change="updateRegPlanInfo"></select></label>
+          <label class="field"><span>Dia de vencimento (1-28)</span><input id="regDueDay" type="number" min="1" max="28" value="10" /></label>
+          <label class="field"><span>Forma de pagamento</span>
+            <select id="regMethod"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+          </label>
+        </div>
+        <p id="regPlanInfo" class="u-text-13 u-mb-4 muted"></p>
+        <p class="u-text-13 u-mt-4 muted">O pagamento é confirmado pelo professor. Faixa e plano podem ser ajustados pela academia.</p>
+      </div>
+
+      <div id="regPassBox">
+      <h3 class="reg-title">Crie sua senha de acesso</h3>
+      <div class="cols-2">
+        <label class="field"><span>Senha (mín. 6 caracteres) *</span><input id="regPass" type="password" autocomplete="new-password" /></label>
+        <label class="field"><span>Repita a senha *</span><input id="regPass2" type="password" autocomplete="new-password" /></label>
+      </div>
+      </div>
+      <label class="consent"><input id="regConsent" type="checkbox" /> <span>Autorizo a Checkmat CTJF a usar meus dados (inclusive CPF e foto) para a gestão da minha matrícula.</span></label>
+
+      <p id="regMsg" class="form-msg"></p>
+      <div class="row">
+        <button data-click="closeRegister">Cancelar</button>
+        <button class="btn-wa" data-click="saveRegistration">Concluir matrícula</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg" id="studentScreen"></div>
+  </div>
+
+  <div id="faceModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 id="faceTitle">Check-in</h2>
+      <video id="faceVideo" autoplay muted playsinline></video>
+      <p id="faceMsg" aria-live="polite"></p>
+      <div class="row"><button data-click="closeFace">Fechar</button></div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <section id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand side-brand"><span class="brand-dot"></span> CTJF PAINEL</div>
+      <button class="nav-btn active" data-tab="overview" data-click="switchTab" data-arg="overview">Visão Geral e Alertas</button>
+      <button class="nav-btn" data-tab="students" data-click="switchTab" data-arg="students">Alunos e Matrículas</button>
+      <button class="nav-btn" data-tab="graduation" data-click="switchTab" data-arg="graduation">Graduação (70 Aulas)</button>
+      <button class="nav-btn" data-tab="attendance" data-click="switchTab" data-arg="attendance">Frequência</button>
+      <button class="nav-btn" data-tab="trainings" data-click="switchTab" data-arg="trainings">Histórico de Treinos</button>
+      <button class="nav-btn" data-tab="finance" data-click="switchTab" data-arg="finance">Financeiro</button>
+      <button class="nav-btn" data-tab="revenue" data-click="switchTab" data-arg="revenue">Faturamento Mensal</button>
+      <button class="nav-btn" data-tab="stock" data-click="switchTab" data-arg="stock">Estoque de Bebidas</button>
+      <button class="nav-btn" data-tab="birthdays" data-click="switchTab" data-arg="birthdays">Aniversariantes</button>
+      <button class="nav-btn" data-tab="plans" data-click="switchTab" data-arg="plans">Planos e Valores</button>
+      <button class="nav-btn" data-tab="settings" data-click="switchTab" data-arg="settings">Configurações</button>
+      <button class="nav-btn" data-tab="backup" data-click="switchTab" data-arg="backup">Segurança e Backup</button>
+      <div class="side-footer">
+        <button data-click="backToLanding">Ver Landing Page</button>
+        <button class="btn-danger" data-click="logout">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="kpiRow" class="kpis"></div>
+
+      <!-- OVERVIEW -->
+      <div id="tab-overview" class="panel">
+        <h2 class="panel-title">Alertas Importantes</h2>
+        <p class="muted">Pendências do dia: cobranças, vencimentos, graduações, aniversários e estoque.</p>
+        <div id="overviewAlerts"></div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div id="tab-students" class="panel hidden">
+        <h2 class="panel-title">Cadastro de Alunos</h2>
+        <div class="cols-2">
+          <label class="field"><span>Nome completo</span><input id="stName" placeholder="Nome completo" /></label>
+          <label class="field"><span>Telefone / WhatsApp</span><input id="stPhone" placeholder="(83) 99999-9999" /></label>
+          <label class="field"><span>CPF (login do aluno)</span><input id="stCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
+          <label class="field"><span>Data de nascimento</span><input id="stBirth" type="date" /></label>
+          <label class="field"><span>Faixa Adultos</span>
+            <select id="stBelt">
+              <option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option>
+            </select>
+          </label>
+          <label class="field"><span>Faixa Kids</span>
+            <select id="stKidsBelt">
+              <option>Branca</option><option>Cinza e branca</option><option>Cinza</option><option>Cinza e preta</option>
+              <option>Amarela e branca</option><option>Amarela</option><option>Amarela e preta</option>
+              <option>Laranja e branca</option><option>Laranja</option><option>Laranja e preta</option>
+              <option>Verde e branca</option><option>Verde</option><option>Verde e preta</option>
+            </select>
+          </label>
+          <label class="field"><span>Graus na faixa</span><input id="stDegrees" type="number" min="0" max="6" value="0" /></label>
+          <label class="field"><span>Situação da matrícula</span>
+            <select id="stStatus">
+              <option value="Ativa">Ativa</option>
+              <option value="Pausada">Pausada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </label>
+          <label class="field"><span>Plano</span>
+            <select id="stPlan" data-change="onPlanChange"></select>
+          </label>
+          <label class="field"><span>Valor do plano (R$)</span><input id="stFee" type="number" min="0" step="0.01" value="120" /></label>
+          <label class="field"><span>Dia de vencimento (1-28)</span><input id="stDueDay" type="number" min="1" max="28" value="10" /></label>
+        </div>
+        <div class="row">
+          <input type="hidden" id="stEditId" />
+          <button data-click="resetStudentForm">Limpar</button>
+          <button class="btn-primary" data-click="saveStudent">Salvar aluno</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Aluno</th><th>Faixa Adultos</th><th>Faixa Kids</th><th>Matrícula</th><th>Aulas</th><th>Plano</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GRADUATION -->
+      <div id="tab-graduation" class="panel hidden">
+        <h2 class="panel-title">Graduação — Ciclo de 70 Aulas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Aluno</th><th>Faixa Atual</th><th>Progresso (70)</th><th>Mudanças de Faixa</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="gradBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div id="tab-attendance" class="panel hidden">
+        <h2 class="panel-title">Controle de Frequência</h2>
+        <div class="cols-2">
+          <select id="attStudent"></select>
+          <input id="attDate" type="date" />
+        </div>
+        <div class="row">
+          <button class="btn-primary" data-click="registerAttendance">Registrar presença (+1 Aula)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Aluno</th><th>Faixa</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TRAININGS HISTORY -->
+      <div id="tab-trainings" class="panel hidden">
+        <h2 class="panel-title">Histórico de Treinos</h2>
+        <p class="muted">Consulte os treinos de cada aluno por mês e acompanhe a evolução rumo às 70 aulas.</p>
+        <div class="cols-2">
+          <label class="field"><span>Aluno</span><select id="trStudent" data-change="renderTrainings"></select></label>
+          <label class="field"><span>Mês (deixe vazio para ver tudo)</span><input id="trMonth" type="month" data-change="renderTrainings" /></label>
+        </div>
+        <div id="trSummary" class="mini-kpis"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Dia da semana</th><th>Aluno</th><th>Faixa</th></tr>
+            </thead>
+            <tbody id="trBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FINANCE -->
+      <div id="tab-finance" class="panel hidden">
+        <h2 class="panel-title">Financeiro e Mensalidades</h2>
+
+        <h3>Fechamento do Dia — Bebidas</h3>
+        <p class="muted">Contabilização diária das bebidas vendidas. Escolha o dia e confira ao final do expediente.</p>
+        <div class="cols-3">
+          <label class="field"><span>Dia</span><input id="fdDate" type="date" data-change="renderDailyClosing" /></label>
+        </div>
+        <div id="fdKpis" class="mini-kpis"></div>
+        <div class="u-align-start cols-2">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bebida</th><th>Unidades</th><th>Valor</th></tr></thead>
+              <tbody id="fdByProductBody"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Forma de pagamento</th><th>Valor</th></tr></thead>
+              <tbody id="fdByMethodBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <h3 class="u-mt-22">Últimos dias com vendas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dia</th><th>Bebidas vendidas</th><th>Valor</th></tr></thead>
+            <tbody id="fdHistoryBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="u-mt-30">Mensalidades</h3>
+        <p class="muted">Escolha a forma de pagamento (Pix, cartão ou dinheiro) e registre o recebimento. </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Aluno</th><th>Plano</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Recebimento</th></tr>
+            </thead>
+            <tbody id="finBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="u-mt-28">Histórico de Pagamentos</h3>
+        <div class="cols-3">
+          <label class="field"><span>Aluno</span><select id="phStudent" data-change="renderFinance"></select></label>
+          <label class="field"><span>Forma de pagamento</span><select id="phMethod" data-change="renderFinance"></select></label>
+          <label class="field"><span>Mês</span><input id="phMonth" type="month" data-change="renderFinance" /></label>
+        </div>
+        <div class="u-justify-between u-align-center row">
+          <strong id="phTotal"></strong>
+          <button data-click="clearPaymentFilters">Limpar filtros</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Aluno</th><th>Plano</th><th>Forma</th><th>Valor</th><th>Cobre até</th></tr>
+            </thead>
+            <tbody id="payHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REVENUE -->
+      <div id="tab-revenue" class="panel hidden">
+        <h2 class="panel-title">Faturamento Mensal</h2>
+        <p class="muted">Soma das mensalidades recebidas e das vendas de bebidas, separadas por forma de pagamento.</p>
+        <div id="revChart" class="chart"></div>
+        <div class="legend">
+          <span><i class="dot dot-mens"></i> Mensalidades</span>
+          <span><i class="dot dot-bev"></i> Bebidas</span>
+        </div>
+        <div class="u-justify-end row">
+          <button data-click="exportRevenueCsv">Exportar CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Mês</th><th>Mensalidades</th><th>Bebidas</th><th>Total</th><th>Pix</th><th>Cartão</th><th>Dinheiro</th><th>Outros</th><th>Lucro bebidas</th></tr>
+            </thead>
+            <tbody id="revBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STOCK -->
+      <div id="tab-stock" class="panel hidden">
+        <h2 class="panel-title">Estoque de Bebidas</h2>
+
+        <h3>Cadastrar / editar bebida</h3>
+        <div class="cols-3">
+          <label class="field"><span>Nome</span><input id="pdName" placeholder="Ex.: Água mineral 500ml" /></label>
+          <label class="field"><span>Estoque (inicial)</span><input id="pdQty" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span>Estoque mínimo (alerta)</span><input id="pdMin" type="number" min="0" step="1" value="5" /></label>
+          <label class="field"><span>Custo unitário (R$)</span><input id="pdCost" type="number" min="0" step="0.01" value="0" /></label>
+          <label class="field"><span>Preço de venda (R$)</span><input id="pdPrice" type="number" min="0" step="0.01" value="0" /></label>
+        </div>
+        <div class="row">
+          <input type="hidden" id="pdEditId" />
+          <button data-click="resetProductForm">Limpar</button>
+          <button class="btn-primary" data-click="saveProduct">Salvar bebida</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Bebida</th><th>Estoque</th><th>Mínimo</th><th>Custo</th><th>Preço</th><th>Situação</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+
+        <div class="u-mt-24 u-align-start cols-2">
+          <div class="subpanel">
+            <h3 class="u-mt-0">Registrar venda</h3>
+            <div class="form-grid">
+              <select id="slProduct"></select>
+              <input id="slQty" type="number" min="1" step="1" value="1" />
+              <select id="slMethod"></select>
+            </div>
+            <div class="row"><button class="btn-primary" data-click="sellProduct">Registrar venda</button></div>
+          </div>
+          <div class="subpanel">
+            <h3 class="u-mt-0">Entrada / baixa de estoque</h3>
+            <div class="form-grid">
+              <select id="msProduct"></select>
+              <select id="msType">
+                <option value="entrada">Entrada (compra/reposição)</option>
+                <option value="baixa">Baixa (perda, consumo próprio)</option>
+              </select>
+              <input id="msQty" type="number" min="1" step="1" value="1" />
+              <input id="msCost" type="number" min="0" step="0.01" placeholder="Novo custo unitário (opcional)" />
+            </div>
+            <div class="row"><button class="btn-primary" data-click="moveStock">Registrar movimento</button></div>
+          </div>
+        </div>
+
+        <h3 class="u-mt-28">Últimas movimentações</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Bebida</th><th>Tipo</th><th>Qtd</th><th>Detalhe</th></tr>
+            </thead>
+            <tbody id="moveBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BIRTHDAYS -->
+      <div id="tab-birthdays" class="panel hidden">
+        <h2 class="panel-title">Aniversariantes</h2>
+        <div class="cols-2">
+          <label class="field"><span>Mês</span><select id="bdMonth" data-change="renderBirthdays"></select></label>
+        </div>
+        <p id="bdNote" class="muted"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dia</th><th>Aluno</th><th>Idade</th><th>Faixa</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="bdBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PLANS -->
+      <div id="tab-plans" class="panel hidden">
+        <h2 class="panel-title">Planos e Valores</h2>
+        <p class="muted">Defina o valor e o que cada plano inclui. As mudanças aparecem na página inicial e na matrícula dos novos alunos.</p>
+        <div id="plansEditor" class="cols-3 plans-editor"></div>
+        <label class="u-mt-16 consent">
+          <input id="plApplyAll" type="checkbox" />
+          <span>Aplicar os valores também aos alunos que já estão em cada plano (altera a mensalidade deles). Se não marcar, valem só para novas matrículas.</span>
+        </label>
+        <div class="row"><button class="btn-primary" data-click="savePlans">Salvar planos</button></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="tab-settings" class="panel hidden">
+        <h2 class="panel-title">Configurações</h2>
+        <h3>Contato do professor</h3>
+        <div class="cols-2">
+          <label class="field"><span>WhatsApp do professor (com DDD)</span><input id="cfgWhatsapp" placeholder="(83) 99999-9999" /></label>
+          <label class="field"><span>Chave Pix (aparece na página inicial)</span><input id="cfgPix" placeholder="CPF, e-mail, telefone ou chave aleatória" /></label>
+        </div>
+        <div class="row"><button class="btn-primary" data-click="saveSettings">Salvar configurações</button></div>
+      </div>
+
+      <!-- BACKUP -->
+      <div id="tab-backup" class="panel hidden">
+        <h2 class="panel-title">Segurança e Backup (JSON)</h2>
+        <p class="muted">Exporte seus dados para guardar fora do navegador ou importe um backup anterior.</p>
+        <div class="u-justify-start row">
+          <button class="btn-primary" data-click="exportBackup">Baixar backup JSON</button>
+          <label class="btn-import btn">
+            Importar JSON
+            <input type="file" accept="application/json" class="hidden" data-change="importBackup" />
+          </label>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/estado.js" defer></script>
+  <script src="js/site.js" defer></script>
+  <script src="js/login.js" defer></script>
+  <script src="js/matricula.js" defer></script>
+  <script src="js/alunos.js" defer></script>
+  <script src="js/frequencia.js" defer></script>
+  <script src="js/financeiro.js" defer></script>
+  <script src="js/estoque.js" defer></script>
+  <script src="js/alertas.js" defer></script>
+  <script src="js/configuracoes.js" defer></script>
+  <script src="js/facial.js" defer></script>
+  <script src="js/eventos.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script type="module" src="js/firebase/auth-google.js"></script>
+</body>
+</html>

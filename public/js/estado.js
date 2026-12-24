@@ -1,0 +1,85 @@
+/* ===== Dados e localStorage ===== */
+
+/* ---------- estado ---------- */
+const defaultState = () => ({
+  about: 'A Checkmat CTJF é uma equipe dedicada ao ensino técnico, disciplinado e competitivo do Jiu-Jitsu. Formamos atletas e cidadãos com acompanhamento individual de evolução, controle de frequência, sistema de 70 aulas por graduação e gestão transparente.',
+  profs: [
+    { id: 'jardson', name: 'Prof. Jardson', photo: null },
+    { id: 'esau', name: 'Prof. Esau', photo: null }
+  ],
+  settings: {
+    whatsapp: '(83) 99676-9267',
+    pixKey: '',
+    plans: { ...DEFAULT_PLAN_PRICES },
+    planFeatures: JSON.parse(JSON.stringify(DEFAULT_PLAN_FEATURES))
+  },
+  students: [
+    { id: 's1', name: 'Lucas Almeida', phone: '(83) 99999-0001', birthDate: '', belt: 'Azul', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 10, classes: 54, paidUntilYm: '2026-12', history: ['Azul (inicial)'] },
+    { id: 's2', name: 'Marina Costa', phone: '(83) 99999-0002', birthDate: '', belt: 'Branca', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 5, classes: 70, paidUntilYm: '2026-11', history: ['Branca (inicial)'] }
+  ],
+  attendance: [{ id: 'a1', date: '2026-12-18', studentId: 's1', belt: 'Azul' }],
+  payments: [{ id: 'p1', date: '2026-12-09', studentId: 's1', amount: 75, method: 'Pix', plan: 'basico', months: 1, coveredUntil: '2026-12' }],
+  products: [
+    { id: 'b1', name: 'Água mineral 500ml', qty: 24, minQty: 6, cost: 1.5, price: 3 },
+    { id: 'b2', name: 'Isotônico 500ml', qty: 12, minQty: 4, cost: 4, price: 7 }
+  ],
+  sales: [],
+  stockMoves: []
+});
+
+// Garante que dados antigos (versão anterior) ou backups importados tenham todos os campos novos
+function normalizeState(raw) {
+  raw = raw && typeof raw === 'object' ? raw : {};
+  const base = defaultState();
+  const s = { ...base, ...raw };
+  const rs = raw.settings || {};
+  s.settings = { ...base.settings, ...rs, whatsapp: rs.whatsapp || base.settings.whatsapp, plans: {}, planFeatures: {} };
+  for (const key of Object.keys(PLANS)) {
+    s.settings.plans[key] = typeof (rs.plans || {})[key] === 'number' ? rs.plans[key] : base.settings.plans[key];
+    const f = (rs.planFeatures || {})[key];
+    s.settings.planFeatures[key] = Array.isArray(f) && f.length ? f.map(String) : base.settings.planFeatures[key];
+  }
+  delete s.auth; // a antiga senha do administrador não é mais usada
+  // fotos dos professores (a foto única da versão anterior vira a do Prof. Jardson)
+  s.profs = base.profs.map((b, i) => ({
+    ...b,
+    photo: String(raw.profs?.[i]?.photo || (i === 0 ? raw.profPhoto : '') || '').startsWith('data:image/') ? (raw.profs?.[i]?.photo || raw.profPhoto) : null
+  }));
+  delete s.profPhoto;
+  const arr = v => (Array.isArray(v) ? v : []);
+
+  s.students = arr(s.students).map(st => ({
+    phone: '', birthDate: '', plan: 'basico', history: [], classes: 0, status: 'Ativa', fee: 0, dueDay: 10, belt: 'Branca', kidsBelt: 'Branca',
+    cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '', degrees: 0, face: null,
+    ...st,
+    id: safeId(st.id),
+    plan: PLANS[st.plan] ? st.plan : 'basico', // planos antigos (mensal etc.) passam para o Básico, mantendo o valor
+    paidUntilYm: st.paidUntilYm ?? st.lastPaidYm ?? ''
+  }));
+  s.attendance = arr(s.attendance).map(a => ({ ...a, studentId: safeId(a.studentId) }));
+  s.payments = arr(s.payments).map(p => ({ method: 'Não informado', plan: 'basico', months: 1, ...p, studentId: safeId(p.studentId) }));
+  s.products = arr(s.products).map(p => ({ qty: 0, minQty: 0, cost: 0, price: 0, ...p, id: safeId(p.id) }));
+  s.sales = arr(s.sales).map(x => ({ ...x, productId: safeId(x.productId) }));
+  s.stockMoves = arr(s.stockMoves).map(x => ({ ...x, productId: safeId(x.productId) }));
+  return s;
+}
+
+let state = loadState();
+let isAdmin = false; // só vira true após login válido
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return normalizeState(raw ? JSON.parse(raw) : null);
+  } catch {
+    return normalizeState(null);
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    alert('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Baixe um backup.');
+  }
+  renderAll();
+}

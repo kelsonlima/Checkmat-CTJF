@@ -1,0 +1,40 @@
+/* ===== Cores, fontes, reset e utilitários básicos ===== */
+
+/* =====================================================================
+   CHECKMAT CTJF — identidade visual
+   Grafite + laranja. Verde reservado para WhatsApp e matrícula.
+   ===================================================================== */
+:root {
+  --bg: #202124;          /* fundo principal */
+  --section: #292B30;     /* fundo das seções */
+  --card: #303238;        /* cartões */
+  --surface: #292B30;
+  --surface-2: #303238;
+  --border: #40434b;
+  --text: #F5F5F5;
+  --muted: #b9bcc4;
+  --orange: #F97316;
+  --orange-2: #fb923c;
+  --green: #22C55E;
+  --ok: #22C55E;
+  --warn: #eab308;
+  --danger: #ef4444;
+  --radius: 14px;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+.hidden { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { line-height: 1.12; }
+.muted { color: var(--muted); }
+.accent { color: var(--orange); }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }

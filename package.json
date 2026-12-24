@@ -1,0 +1,8 @@
+{
+  "name": "checkmat-ctjf",
+  "private": true,
+  "scripts": {
+    "dev": "node servidor.js",
+    "deploy": "npx firebase-tools deploy --only hosting,firestore:rules"
+  }
+}

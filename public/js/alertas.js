@@ -55,8 +55,8 @@ function renderAlerts() {
       <button data-click="cobrarAluno" data-arg="${s.id}">Lembrar no WhatsApp</button></li>`)));
 
   const ready = live.filter(s => s.status === 'Ativa' && s.classes >= 70);
-  if (ready.length) blocks.push(alertBlock('Aptos para troca de faixa', 'ok', ready.map(s =>
-    `<li><span><strong>${esc(s.name)}</strong> — faixa ${esc(s.belt)}, ${s.classes} aulas</span>
+  if (ready.length) blocks.push(alertBlock('Aptos para graduação', 'ok', ready.map(s =>
+    `<li><span><strong>${esc(s.name)}</strong> — faixa ${esc(s.belt)}, ${s.classes} aulas (${(s.degrees || 0) < 4 ? 'próximo grau' : 'opção de nova faixa'})</span>
       <button data-click="switchTab" data-arg="graduation">Ver graduação</button></li>`)));
 
   const near = live.filter(s => s.status === 'Ativa' && s.classes >= 60 && s.classes < 70);
@@ -79,15 +79,7 @@ function renderAlerts() {
 function parabenizar(id) {
   const st = state.students.find(s => s.id === id);
   if (!st) return;
-  openWa(st.phone, `*Feliz aniversário, ${firstName(st.name)}!*
-
-Que sua caminhada seja sempre marcada por evolução, superação e muitas conquistas! Nunca deixe de acreditar em si, nos seus sonhos e na sua capacidade de chegar cada vez mais longe. A caminhada nem sempre será fácil, mas é a persistência diante dos desafios que nos torna mais fortes.
-
-No tatame e na vida, o importante é seguir em frente, aprender e nunca desistir!
-
-Saiba que você faz parte de uma família que acredita, incentiva e torce pelo seu sucesso.
-
-*Toda a família Checkmat CTJF deseja muita saúde, felicidade e muitas vitórias nessa jornada! Oss.*`);
+  openWa(st.phone, `Parabéns, ${firstName(st.name)}! 🥋🎉 Toda a família Checkmat CTJF deseja um feliz aniversário, muita saúde e evolução no tatame!`);
 }
 
 function renderBirthdays() {

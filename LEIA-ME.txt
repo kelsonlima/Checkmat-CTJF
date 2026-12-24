@@ -7,7 +7,7 @@ salve e recarregue o site. Com isso, a coleção "admins" é opcional.
 CHECK-IN FACIAL E GRADUAÇÃO
 - Cadastrar rosto: entre como administrador > Alunos e Matrículas > "Cadastrar rosto".
 - Check-in: na página inicial, "Check-in por reconhecimento facial". Uma presença por dia.
-- Graduação: Painel > Graduação > "+1 grau" ou "Nova faixa". O contador volta para 70.
+- Graduação: Painel > Graduação > "+1 grau", "−1 grau" ou a lista de faixas.
 - A câmera e o reconhecimento precisam de internet e do site aberto pelo INICIAR.
 - O reconhecimento é simples: uma foto do aluno pode enganá-lo. Use no aparelho da recepção.
 - O backup JSON inclui os dados dos rostos; guarde-o com cuidado.

@@ -196,7 +196,7 @@
       <div class="cols-2">
         <label class="field"><span>Nome completo *</span><input id="regName" autocomplete="name" /></label>
         <label class="field"><span>CPF *</span><input id="regCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
-        <label class="field"><span>Data de nascimento *</span><input id="regBirth" type="date" /></label>
+        <label class="field"><span>Data de nascimento *</span><input id="regBirth" type="date" data-change="syncRegBelts" /></label>
         <label class="field"><span>Telefone / WhatsApp *</span><input id="regPhone" inputmode="tel" placeholder="(83) 99999-9999" /></label>
       </div>
 
@@ -212,16 +212,8 @@
       <div id="regPlanBox">
         <h3 class="reg-title">Matrícula e mensalidade</h3>
         <div class="cols-2">
-          <label class="field"><span>Faixa Adultos</span>
+          <label class="field"><span>Faixa atual</span>
             <select id="regBelt"><option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option></select>
-          </label>
-          <label class="field"><span>Faixa Kids</span>
-            <select id="regKidsBelt">
-              <option>Branca</option><option>Cinza e branca</option><option>Cinza</option><option>Cinza e preta</option>
-              <option>Amarela e branca</option><option>Amarela</option><option>Amarela e preta</option>
-              <option>Laranja e branca</option><option>Laranja</option><option>Laranja e preta</option>
-              <option>Verde e branca</option><option>Verde</option><option>Verde e preta</option>
-            </select>
           </label>
           <label class="field"><span>Plano</span><select id="regPlan" data-change="updateRegPlanInfo"></select></label>
           <label class="field"><span>Dia de vencimento (1-28)</span><input id="regDueDay" type="number" min="1" max="28" value="10" /></label>
@@ -302,21 +294,16 @@
           <label class="field"><span>Nome completo</span><input id="stName" placeholder="Nome completo" /></label>
           <label class="field"><span>Telefone / WhatsApp</span><input id="stPhone" placeholder="(83) 99999-9999" /></label>
           <label class="field"><span>CPF (login do aluno)</span><input id="stCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
-          <label class="field"><span>Data de nascimento</span><input id="stBirth" type="date" /></label>
-          <label class="field"><span>Faixa Adultos</span>
+          <label class="field"><span>Data de nascimento</span><input id="stBirth" type="date" data-change="syncStudentBelts" /></label>
+          <label class="field"><span>Faixa</span>
             <select id="stBelt">
-              <option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option>
-            </select>
-          </label>
-          <label class="field"><span>Faixa Kids</span>
-            <select id="stKidsBelt">
               <option>Branca</option><option>Cinza e branca</option><option>Cinza</option><option>Cinza e preta</option>
               <option>Amarela e branca</option><option>Amarela</option><option>Amarela e preta</option>
               <option>Laranja e branca</option><option>Laranja</option><option>Laranja e preta</option>
               <option>Verde e branca</option><option>Verde</option><option>Verde e preta</option>
+              <option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option>
             </select>
           </label>
-          <label class="field"><span>Graus na faixa</span><input id="stDegrees" type="number" min="0" max="6" value="0" /></label>
           <label class="field"><span>Situação da matrícula</span>
             <select id="stStatus">
               <option value="Ativa">Ativa</option>
@@ -338,7 +325,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Aluno</th><th>Faixa Adultos</th><th>Faixa Kids</th><th>Matrícula</th><th>Aulas</th><th>Plano</th><th>Ações</th></tr>
+              <tr><th>Aluno</th><th>Faixa</th><th>Matrícula</th><th>Aulas</th><th>Plano</th><th>Ações</th></tr>
             </thead>
             <tbody id="studentsBody"></tbody>
           </table>
@@ -351,7 +338,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Aluno</th><th>Faixa Atual</th><th>Progresso (70)</th><th>Mudanças de Faixa</th><th>Ação</th></tr>
+              <tr><th>Aluno</th><th>Faixa Atual</th><th>Graus na Faixa</th><th>Progresso (70)</th><th>Histórico</th><th>Ação</th></tr>
             </thead>
             <tbody id="gradBody"></tbody>
           </table>

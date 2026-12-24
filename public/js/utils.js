@@ -5,9 +5,25 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeId = v => String(v ?? '').replace(/[^\w-]/g, '_');
 const money = n => 'R$ ' + (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function ageOf(birth) {
+  if (!birth) return null;
+  const [y, m, d] = birth.split('-').map(Number);
+  const [ty, tm, td] = todayISO().split('-').map(Number);
+  return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
+}
+// Sem data de nascimento, todas as faixas ficam disponíveis.
+const isKids = birth => ageOf(birth) !== null && ageOf(birth) <= KIDS_MAX_AGE;
+const categoryOf = st => (isKids(st.birthDate) ? 'Kids' : 'Adulto');
+const beltsFor = birth => (!birth ? ALL_BELTS : (isKids(birth) ? KIDS_BELTS : BELTS));
+const beltOptions = (birth, selected) => beltsFor(birth).map(b => `<option${b === selected ? ' selected' : ''}>${b}</option>`).join('');
+// Atualiza a lista de faixas de um formulário conforme a data de nascimento.
+function syncBelts(beltId, birthId, selected) {
+  const el = $(beltId);
+  el.innerHTML = beltOptions($(birthId).value, selected ?? el.value);
+}
 const maxDegrees = belt => (belt === 'Preta' ? 6 : 4);
+const degreesOf = st => Math.min(maxDegrees(st.belt), Math.max(0, Number(st.degrees) || 0));
 const remainingClasses = st => Math.max(0, 70 - (st.classes || 0));
-const beltLabel = st => st.belt + (st.degrees ? ` • ${st.degrees} grau${st.degrees > 1 ? 's' : ''}` : '');
 const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 
 // Data local (evita o erro de fuso do toISOString, que "vira o dia" à noite no Brasil)

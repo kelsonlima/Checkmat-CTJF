@@ -13,3 +13,4 @@ export const firebaseConfig = {
 // ADMINISTRADOR: coloque entre as aspas o e-mail Google que abre o painel.
 // Exemplo: export const adminEmails = ['professor@gmail.com'];
 export const adminEmails = ['jardsonnego@hotmail.com', 'kelsonlimarx@gmail.com'];
+

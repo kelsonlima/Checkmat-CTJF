@@ -5,6 +5,27 @@
    ===================================================================== */
 const STORAGE_KEY = 'checkmat_ctjf_v1';
 const BELTS = ['Branca', 'Azul', 'Roxa', 'Marrom', 'Preta'];
+// Kids: 15 anos ou menos. Adulto: 16 anos ou mais.
+const KIDS_BELTS = [
+  'Branca',
+  'Cinza e branca',
+  'Cinza',
+  'Cinza e preta',
+  'Amarela e branca',
+  'Amarela',
+  'Amarela e preta',
+  'Laranja e branca',
+  'Laranja',
+  'Laranja e preta',
+  'Verde e branca',
+  'Verde',
+  'Verde e preta'
+];
+const ALL_BELTS = [
+  ...KIDS_BELTS,
+  ...BELTS.filter(belt => belt !== 'Branca')
+];
+const KIDS_MAX_AGE = 15;
 const PLANS = {
   basico:   { label: 'Básico',   months: 1 },
   gold:     { label: 'Gold',     months: 1 },

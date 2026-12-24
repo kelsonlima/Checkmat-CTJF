@@ -45,8 +45,6 @@ function openRegister(cpf, opts = {}) {
   $('regPhotoPreview').classList.add('hidden');
   $('regMsg').textContent = '';
   $('regCpf').value = cpf ? formatCpf(cpf) : '';
-  $('regBelt').value = 'Branca';
-  $('regKidsBelt').value = 'Branca';
   $('regDueDay').value = 10;
   $('regMethod').value = 'Pix';
   $('regPlan').innerHTML = Object.entries(PLANS).map(([k, p]) => `<option value="${k}">${p.label} — ${money(state.settings.plans[k])}</option>`).join('');
@@ -57,6 +55,7 @@ function openRegister(cpf, opts = {}) {
     if (st) { $('regName').value = st.name; $('regBirth').value = st.birthDate || ''; $('regPhone').value = st.phone || ''; }
   }
   if (regGoogle) $('regName').value = regGoogle.name;
+  syncBelts('regBelt', 'regBirth', 'Branca');
   $('regCpf').readOnly = !!regExistingId;
   $('regPlanBox').classList.toggle('hidden', !!regExistingId);
   $('regModal').classList.remove('hidden');
@@ -96,13 +95,12 @@ async function saveRegistration() {
   } else {
     const plan = $('regPlan').value;
     const belt = $('regBelt').value;
-    const kidsBelt = $('regKidsBelt').value;
     st = {
-      id: 's_' + Date.now(), name, cpf, birthDate, phone, belt, kidsBelt, status: 'Ativa', plan,
+      id: 's_' + Date.now(), name, cpf, birthDate, phone, belt, status: 'Ativa', plan,
       fee: state.settings.plans[plan] ?? 0,
       dueDay: Math.min(28, Math.max(1, Number($('regDueDay').value) || 10)),
       preferredMethod: $('regMethod').value, photo: regPhotoData,
-      passSalt, passHash, classes: 0, paidUntilYm: '', registeredAt: todayISO(),
+      passSalt, passHash, classes: 0, degrees: 0, paidUntilYm: '', registeredAt: todayISO(),
       history: [`${belt} (cadastro)`]
     };
     state.students.push(st);
@@ -154,18 +152,19 @@ function renderStudentScreen(justRegistered) {
       <p class="u-m-0 u-text-16 muted">${justRegistered ? 'Agora você faz parte da' : 'Você faz parte da'} <strong class="accent">Checkmat CTJF</strong>.</p>
       <div class="belt-wrap">
         <div class="belt-bar belt-${esc(st.belt)}" style="background:${BELT_COLORS[st.belt] || '#999'}">
-          <span class="belt-tip">${'<i></i>'.repeat(Math.min(st.degrees || 0, maxDegrees(st.belt)))}</span>
+          <span class="belt-tip">${'<i></i>'.repeat(degreesOf(st))}</span>
         </div>
-        <div class="belt-name">Faixa ${esc(beltLabel(st))}</div>
+        <div class="belt-name">Faixa ${esc(st.belt)}</div>
+        <span class="muted">${categoryOf(st)}</span>
       </div>
     </div>
     <div class="countdown">
-      ${remainingClasses(st)
-        ? `<strong>${remainingClasses(st)}</strong><span>${remainingClasses(st) === 1 ? 'aula' : 'aulas'} para a graduação</span>`
-        : '<strong>0</strong><span>Aulas concluídas! Aguardando o professor confirmar a graduação.</span>'}
+      <strong>${Math.max(0, 70 - (st.classes || 0))}</strong>
+      <span>${(st.classes || 0) >= 70 ? 'Aulas concluídas! Aguardando o professor.' : 'aulas para a graduação'}</span>
     </div>
     <div class="stu-info">
       <div class="kpi"><span class="muted">Plano</span><strong>${planLabel(st.plan)} — ${money(st.fee)}</strong><small class="muted">Vencimento todo dia ${st.dueDay}</small></div>
+      <div class="kpi"><span class="muted">Graus na faixa</span><strong>${degreesOf(st)}/${maxDegrees(st.belt)}</strong></div>
       <div class="kpi"><span class="muted">Aulas neste ciclo</span><strong>${st.classes || 0}/70</strong>
         <div class="u-mt-8 progress"><span style="width:${pct}%"></span></div></div>
     </div>

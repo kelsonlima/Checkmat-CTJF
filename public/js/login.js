@@ -1,7 +1,25 @@
 /* ===== CPF, senha, login e navegação do painel ===== */
 
 /* ---------- CPF, senha e sessões ---------- */
-const BELT_COLORS = { Branca: '#f3f4f6', Azul: '#2563eb', Roxa: '#7c3aed', Marrom: '#78350f', Preta: '#161616' };
+const BELT_COLORS = {
+  'Cinza e branca': '#9ca3af',
+  Cinza: '#9ca3af',
+  'Cinza e preta': '#9ca3af',
+  'Amarela e branca': '#facc15',
+  Amarela: '#facc15',
+  'Amarela e preta': '#facc15',
+  'Laranja e branca': '#f97316',
+  Laranja: '#f97316',
+  'Laranja e preta': '#f97316',
+  'Verde e branca': '#16a34a',
+  Verde: '#16a34a',
+  'Verde e preta': '#16a34a',
+  Branca: '#f3f4f6',
+  Azul: '#2563eb',
+  Roxa: '#7c3aed',
+  Marrom: '#78350f',
+  Preta: '#161616'
+};
 const onlyDigits = v => String(v || '').replace(/\D/g, '');
 const formatCpf = v => {
   const d = onlyDigits(v).slice(0, 11);

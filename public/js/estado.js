@@ -14,8 +14,8 @@ const defaultState = () => ({
     planFeatures: JSON.parse(JSON.stringify(DEFAULT_PLAN_FEATURES))
   },
   students: [
-    { id: 's1', name: 'Lucas Almeida', phone: '(83) 99999-0001', birthDate: '', belt: 'Azul', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 10, classes: 54, paidUntilYm: '2026-12', history: ['Azul (inicial)'] },
-    { id: 's2', name: 'Marina Costa', phone: '(83) 99999-0002', birthDate: '', belt: 'Branca', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 5, classes: 70, paidUntilYm: '2026-11', history: ['Branca (inicial)'] }
+    { id: 's1', name: 'Lucas Almeida', phone: '(83) 99999-0001', birthDate: '', belt: 'Azul', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 10, classes: 54, degrees: 0, paidUntilYm: '2026-12', history: ['Azul (inicial)'] },
+    { id: 's2', name: 'Marina Costa', phone: '(83) 99999-0002', birthDate: '', belt: 'Branca', status: 'Ativa', plan: 'basico', fee: 75, dueDay: 5, classes: 70, degrees: 0, paidUntilYm: '2026-11', history: ['Branca (inicial)'] }
   ],
   attendance: [{ id: 'a1', date: '2026-12-18', studentId: 's1', belt: 'Azul' }],
   payments: [{ id: 'p1', date: '2026-12-09', studentId: 's1', amount: 75, method: 'Pix', plan: 'basico', months: 1, coveredUntil: '2026-12' }],
@@ -49,11 +49,12 @@ function normalizeState(raw) {
   const arr = v => (Array.isArray(v) ? v : []);
 
   s.students = arr(s.students).map(st => ({
-    phone: '', birthDate: '', plan: 'basico', history: [], classes: 0, status: 'Ativa', fee: 0, dueDay: 10, belt: 'Branca', kidsBelt: 'Branca',
-    cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '', degrees: 0, face: null,
+    phone: '', birthDate: '', plan: 'basico', history: [], classes: 0, degrees: 0, face: null, status: 'Ativa', fee: 0, dueDay: 10, belt: 'Branca',
+    cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '',
     ...st,
     id: safeId(st.id),
     plan: PLANS[st.plan] ? st.plan : 'basico', // planos antigos (mensal etc.) passam para o Básico, mantendo o valor
+    degrees: Math.min(st.belt === 'Preta' ? 6 : 4, Math.max(0, Number(st.degrees) || 0)),
     paidUntilYm: st.paidUntilYm ?? st.lastPaidYm ?? ''
   }));
   s.attendance = arr(s.attendance).map(a => ({ ...a, studentId: safeId(a.studentId) }));

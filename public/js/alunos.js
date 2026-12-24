@@ -10,9 +10,7 @@ function onPlanChange() {
 }
 function resetStudentForm() {
   ['stEditId', 'stName', 'stPhone', 'stBirth', 'stCpf'].forEach(id => ($(id).value = ''));
-  $('stDegrees').value = 0;
-  $('stBelt').value = 'Branca';
-  $('stKidsBelt').value = 'Branca';
+  syncBelts('stBelt', 'stBirth', 'Branca');
   $('stStatus').value = 'Ativa';
   fillPlanSelects();
   $('stPlan').value = 'basico';
@@ -32,8 +30,6 @@ function saveStudent() {
     phone: $('stPhone').value.trim(),
     birthDate: $('stBirth').value,
     belt: $('stBelt').value,
-    kidsBelt: $('stKidsBelt').value,
-    degrees: Math.min(maxDegrees($('stBelt').value), Math.max(0, Math.floor(Number($('stDegrees').value) || 0))),
     status: $('stStatus').value,
     plan: $('stPlan').value,
     fee: Number($('stFee').value) || 0,
@@ -42,11 +38,11 @@ function saveStudent() {
   if (id) {
     const st = state.students.find(s => s.id === id);
     if (st) {
-      if (st.belt !== payload.belt) st.history.push(`${st.belt} → ${payload.belt}`);
+      if (st.belt !== payload.belt) { st.history.push(`${st.belt} → ${payload.belt}`); st.degrees = 0; }
       Object.assign(st, payload);
     }
   } else {
-    state.students.push({ id: 's_' + Date.now(), ...payload, classes: 0, paidUntilYm: '', history: [`${payload.belt} (cadastro)`] });
+    state.students.push({ id: 's_' + Date.now(), ...payload, classes: 0, degrees: 0, paidUntilYm: '', history: [`${payload.belt} (cadastro)`] });
   }
   resetStudentForm();
   saveState();
@@ -59,9 +55,7 @@ function editStudent(id) {
   $('stPhone').value = st.phone || '';
   $('stBirth').value = st.birthDate || '';
   $('stCpf').value = formatCpf(st.cpf);
-  $('stBelt').value = st.belt;
-  $('stKidsBelt').value = st.kidsBelt || 'Branca';
-  $('stDegrees').value = st.degrees || 0;
+  syncBelts('stBelt', 'stBirth', st.belt);
   $('stStatus').value = st.status;
   $('stPlan').value = st.plan;
   $('stFee').value = st.fee;
@@ -82,35 +76,36 @@ function resetAccess(id) {
   st.googleUid = ''; st.email = '';
   saveState();
 }
+// O professor dá o grau quando quiser, sem esperar as 70 aulas.
 function addDegree(id) {
   const st = state.students.find(s => s.id === id);
   if (!st) return;
-  const atual = st.degrees || 0;
-  if (atual >= maxDegrees(st.belt)) return alert(`A faixa ${st.belt} já tem ${atual} graus. Use "Nova faixa".`);
-  if (!confirmGraduation(st, `Adicionar o ${atual + 1}º grau na faixa ${st.belt} de ${st.name}?`)) return;
-  st.history.push(`Faixa ${st.belt}: ${atual + 1}º grau`);
-  st.degrees = atual + 1;
-  restartCycle(st);
-  saveState();
-}
-function confirmGraduation(st, pergunta) {
-  const faltam = remainingClasses(st);
-  return confirm(pergunta + (faltam ? ` Ainda faltam ${faltam} aulas.` : '') + ' O contador volta para 70.');
-}
-function restartCycle(st) {
+  const next = degreesOf(st) + 1;
+  if (next > maxDegrees(st.belt)) return alert(`A faixa ${st.belt} já está com o máximo de graus. Troque a faixa.`);
+  if (!confirm(`Dar o ${next}º grau na faixa ${st.belt} para ${st.name}? A contagem de aulas recomeça.`)) return;
+  st.degrees = next;
   st.classes = 0;
   st.graduatedAt = Date.now();
+  st.history.push(`${next}º grau na faixa ${st.belt}`);
+  saveState();
 }
-function promoteStudent(id) {
+function removeDegree(id) {
   const st = state.students.find(s => s.id === id);
+  if (!st || !degreesOf(st) || !confirm(`Retirar um grau de ${st.name}?`)) return;
+  st.degrees = degreesOf(st) - 1;
+  st.history.push(`Grau retirado (faixa ${st.belt})`);
+  saveState();
+}
+function changeBelt(el) {
+  const st = state.students.find(s => s.id === el.dataset.arg);
   if (!st) return;
-  const next = BELTS[BELTS.indexOf(st.belt) + 1];
-  if (!next) return alert('A faixa Preta é a última. Use "+1 grau".');
-  if (!confirmGraduation(st, `Trocar a faixa de ${st.name} de ${st.belt} para ${next}?`)) return;
-  st.history.push(`${st.belt} → ${next}`);
-  st.belt = next;
+  const belt = el.value;
+  if (!confirm(`Trocar a faixa de ${st.name} de ${st.belt} para ${belt}? Os graus e a contagem de aulas voltam a zero.`)) return renderGraduation();
+  st.history.push(`${st.belt} → ${belt}`);
+  st.belt = belt;
   st.degrees = 0;
-  restartCycle(st);
+  st.classes = 0;
+  st.graduatedAt = Date.now();
   saveState();
 }
 
@@ -119,8 +114,7 @@ function renderStudents() {
     const badgeCls = s.status === 'Ativa' ? 'b-ok' : s.status === 'Pausada' ? 'b-warn' : 'b-danger';
     return `<tr>
       <td>${String(s.photo || '').startsWith('data:image/') ? `<img class="thumb" src="${esc(s.photo)}" alt="" />` : ''}<strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.phone || '')}${s.cpf ? ' • CPF ' + maskCpf(s.cpf) : ''}</span></td>
-      <td>${esc(beltLabel(s))}</td>
-      <td>${esc(s.kidsBelt || 'Branca')}</td>
+      <td>${esc(s.belt)}<br><span class="muted">${categoryOf(s)}</span></td>
       <td><span class="badge ${badgeCls}">${esc(s.status)}</span></td>
       <td>${s.classes}/70</td>
       <td>${planLabel(s.plan)} — ${money(s.fee)}<br><span class="muted">dia ${s.dueDay}${s.paidUntilYm ? ' • pago até ' + fmtYm(s.paidUntilYm) : ''}</span></td>
@@ -138,16 +132,19 @@ function renderStudents() {
 function renderGraduation() {
   $('gradBody').innerHTML = state.students.map(s => {
     const pct = Math.min(100, Math.round((s.classes / 70) * 100));
+    // faixa que não pertence à categoria atual (ex.: fez 16 anos) continua listada até o professor trocar
+    const fora = !beltsFor(s.birthDate).includes(s.belt);
     return `<tr>
-      <td>${esc(s.name)}</td>
-      <td>${esc(beltLabel(s))}</td>
+      <td>${esc(s.name)}<br><span class="muted">${categoryOf(s)}${s.birthDate ? ' • ' + ageOf(s.birthDate) + ' anos' : ' • sem data de nascimento'}</span></td>
+      <td><select class="inline-select" data-change="changeBelt" data-arg="${s.id}">${fora ? `<option selected>${esc(s.belt)}</option>` : ''}${beltOptions(s.birthDate, s.belt)}</select>${fora ? '<br><small class="muted">Escolha a faixa da nova categoria</small>' : ''}</td>
+      <td>${degreesOf(s)}/${maxDegrees(s.belt)} graus</td>
       <td>
         <div class="progress"><span style="width:${pct}%"></span></div>
-        <small class="muted">${s.classes}/70 • faltam ${remainingClasses(s)}</small>
+        <small class="muted">${s.classes}/70 (${pct}%)</small>
       </td>
       <td><small class="muted">${(s.history || []).map(esc).join(' • ')}</small></td>
       <td class="actions"><button class="btn-primary" data-click="addDegree" data-arg="${s.id}">+1 grau</button>
-        <button data-click="promoteStudent" data-arg="${s.id}">Nova faixa</button></td>
+        <button data-click="removeDegree" data-arg="${s.id}" ${degreesOf(s) ? '' : 'disabled'}>−1 grau</button></td>
     </tr>`;
   }).join('');
 }

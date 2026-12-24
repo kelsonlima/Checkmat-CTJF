@@ -36,7 +36,7 @@ const LEGACY_PLAN_LABELS = { mensal: 'Mensal', trimestral: 'Trimestral', semestr
 const planLabel = k => PLANS[k]?.label || LEGACY_PLAN_LABELS[k] || '-';
 const DEFAULT_PLAN_PRICES = { basico: 75, gold: 80, diamante: 115 };
 const DEFAULT_PLAN_FEATURES = {
-  basico: ['Apenas Jiu-Jitsu'],
+  basico: ['Jiu Jitsu'],
   gold: ['Jiu-Jitsu', 'Treino com pesos', 'Horários separados'],
   diamante: ['Tudo do Básico e do Gold', 'Horários separados exclusivos', 'Treino físico', 'Treinos e planilhas específicos para a sua evolução']
 };

@@ -45,7 +45,9 @@ function normalizeState(raw) {
   for (const key of Object.keys(PLANS)) {
     s.settings.plans[key] = typeof (rs.plans || {})[key] === 'number' ? rs.plans[key] : base.settings.plans[key];
     const f = (rs.planFeatures || {})[key];
-    s.settings.planFeatures[key] = Array.isArray(f) && f.length ? f.map(String) : base.settings.planFeatures[key];
+    s.settings.planFeatures[key] = Array.isArray(f) && f.length
+      ? f.map(String).map(feature => feature === 'Apenas Jiu-Jitsu' ? 'Jiu Jitsu' : feature)
+      : base.settings.planFeatures[key];
   }
   delete s.auth; // a antiga senha do administrador não é mais usada
   // fotos dos professores (a foto única da versão anterior vira a do Prof. Jardson)

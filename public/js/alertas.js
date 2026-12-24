@@ -65,9 +65,14 @@ function renderAlerts() {
 
   const bdays = live.filter(s => s.birthDate).map(s => ({ s, ...nextBirthday(s.birthDate) }))
     .filter(x => x.days <= 7).sort((a, b) => a.days - b.days);
-  if (bdays.length) blocks.push(alertBlock('Aniversariantes (próximos 7 dias)', 'info', bdays.map(({ s, days, age }) =>
-    `<li><span><strong>${esc(s.name)}</strong> — ${days === 0 ? 'faz aniversário HOJE' : `em ${days} dia(s)`} (${age} anos)</span>
-      <button data-click="parabenizar" data-arg="${s.id}">Parabenizar</button></li>`)));
+  const todayBdays = bdays.filter(x => x.days === 0);
+  const upcomingBdays = bdays.filter(x => x.days > 0);
+  if (todayBdays.length) blocks.push(alertBlock('Aniversário hoje', 'ok', todayBdays.map(({ s, age }) =>
+    `<li><span><strong>${esc(s.name)}</strong> — faz aniversário hoje (${age} anos)</span>
+      <button data-click="parabenizar" data-arg="${s.id}">Enviar mensagem</button></li>`)));
+  if (upcomingBdays.length) blocks.push(alertBlock('Próximos aniversários (7 dias)', 'info', upcomingBdays.map(({ s, days, age }) =>
+    `<li><span><strong>${esc(s.name)}</strong> — em ${days} dia(s) (${age} anos)</span>
+      <button data-click="parabenizar" data-arg="${s.id}">Preparar mensagem</button></li>`)));
 
   const low = lowStockList();
   if (low.length) blocks.push(alertBlock('Estoque de bebidas baixo', 'danger', low.map(p =>
@@ -79,7 +84,15 @@ function renderAlerts() {
 function parabenizar(id) {
   const st = state.students.find(s => s.id === id);
   if (!st) return;
-  openWa(st.phone, `Parabéns, ${firstName(st.name)}! 🥋🎉 Toda a família Checkmat CTJF deseja um feliz aniversário, muita saúde e evolução no tatame!`);
+  openWa(st.phone, `Feliz aniversário, ${st.name}!
+
+Que sua caminhada seja marcada por evolução, superação e muitas conquistas! Continue acreditando em si mesmo e nos seus sonhos, sempre com determinação para chegar cada vez mais longe.
+
+No tatame e na vida, os desafios nos tornam mais fortes. O importante é seguir em frente, aprender e nunca desistir!
+
+Saiba que você faz parte de uma família que acredita em você e torce pelo seu crescimento.
+
+Muitas felicidades e sucesso em sua caminhada!`);
 }
 
 function renderBirthdays() {

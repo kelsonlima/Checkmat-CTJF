@@ -48,7 +48,7 @@
   margin: 12px 0 14px;
 }
 .hero-copy h1 .accent { text-shadow: 0 0 30px rgba(249, 115, 22, .45); }
-.lead { font-size: 17px; color: #d6d8dd; margin: 0 0 18px; max-width: 560px; }
+.lead { font-size: 17px; color: #d6d8dd; margin: 0 0 18px; max-width: 560px; white-space: pre-line; }
 .chips-row { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips-row li {
   font-size: 13px; font-weight: 600; color: var(--text);

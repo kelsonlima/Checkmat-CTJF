@@ -2,7 +2,13 @@
 
 /* ---------- estado ---------- */
 const defaultState = () => ({
-  about: 'A Checkmat CTJF é uma equipe dedicada ao ensino técnico, disciplinado e competitivo do Jiu-Jitsu. Formamos atletas e cidadãos com acompanhamento individual de evolução, controle de frequência, sistema de 70 aulas por graduação e gestão transparente.',
+  about: `Somos uma escola de artes marciais comprometida com a transformação positiva de vidas, promovendo o desenvolvimento pessoal, a disciplina e experiências enriquecedoras por meio do esporte.
+
+Atualmente, oferecemos aulas de duas modalidades: Muay Thai e Jiu-Jitsu, representando, nesta última, uma das maiores equipes do cenário mundial, a Checkmat.
+
+Somos uma equipe devidamente legalizada e filiada às principais federações das modalidades, garantindo compromisso, organização e seriedade em nossas atividades.
+
+Contamos com unidades nos municípios de Rio Tinto, Mataraca e Marcação, levando o ensino das artes marciais e seus valores a diferentes comunidades.`,
   profs: [
     { id: 'jardson', name: 'Prof. Jardson', photo: null },
     { id: 'esau', name: 'Prof. Esau', photo: null }
@@ -32,6 +38,8 @@ function normalizeState(raw) {
   raw = raw && typeof raw === 'object' ? raw : {};
   const base = defaultState();
   const s = { ...base, ...raw };
+  const oldAbout = 'A Checkmat CTJF é uma equipe dedicada ao ensino técnico, disciplinado e competitivo do Jiu-Jitsu. Formamos atletas e cidadãos com acompanhamento individual de evolução, controle de frequência, sistema de 70 aulas por graduação e gestão transparente.';
+  if (raw.about === oldAbout) s.about = base.about;
   const rs = raw.settings || {};
   s.settings = { ...base.settings, ...rs, whatsapp: rs.whatsapp || base.settings.whatsapp, plans: {}, planFeatures: {} };
   for (const key of Object.keys(PLANS)) {

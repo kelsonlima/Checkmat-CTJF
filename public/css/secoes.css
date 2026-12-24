@@ -68,6 +68,19 @@
   border-top: 1px solid rgba(249, 115, 22, .35);
 }
 .cta-band p { margin: 0 0 24px; font-size: 17px; }
+.locations { max-width: 760px; margin: 0 auto 28px; }
+.locations h3 { margin: 0 0 14px; font-size: 20px; }
+.location-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.location-card {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid rgba(249, 115, 22, .35);
+  border-radius: var(--radius);
+  background: rgba(32, 33, 36, .55);
+}
+.location-card strong { color: var(--orange-2); font-size: 17px; }
+.location-card span { color: var(--muted); font-size: 14px; }
 .site-footer { background: #1c1d20; padding: 28px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
 .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .foot-row p { margin: 0; font-size: 14px; }

@@ -39,12 +39,13 @@ function openRegister(cpf, opts = {}) {
   regPhotoData = '';
   regGoogle = opts.google || null;
   $('regPassBox').classList.toggle('hidden', !!regGoogle);
-  ['regName', 'regBirth', 'regPhone', 'regPass', 'regPass2'].forEach(id => ($(id).value = ''));
+  ['regName', 'regLogin', 'regBirth', 'regPhone', 'regPass', 'regPass2'].forEach(id => ($(id).value = ''));
   $('regConsent').checked = false;
   $('regPhoto').value = '';
   $('regPhotoPreview').classList.add('hidden');
   $('regMsg').textContent = '';
   $('regCpf').value = cpf ? formatCpf(cpf) : '';
+  $('regModality').value = 'Jiu-Jitsu';
   $('regDueDay').value = 10;
   $('regMethod').value = 'Pix';
   $('regPlan').innerHTML = Object.entries(PLANS).map(([k, p]) => `<option value="${k}">${p.label} — ${money(state.settings.plans[k])}</option>`).join('');
@@ -52,7 +53,14 @@ function openRegister(cpf, opts = {}) {
   $('regNote').textContent = opts.note || 'Preencha seus dados para fazer parte da equipe.';
   if (regExistingId) {
     const st = state.students.find(s => s.id === regExistingId);
-    if (st) { $('regName').value = st.name; $('regBirth').value = st.birthDate || ''; $('regPhone').value = st.phone || ''; }
+    if (st) {
+      $('regName').value = st.name;
+      $('regLogin').value = st.login || loginFromName(st.name);
+      $('regBirth').value = st.birthDate || '';
+      $('regPhone').value = st.phone || '';
+      $('regModality').value = st.modality || 'Jiu-Jitsu';
+      $('regCpf').value = formatCpf(st.cpf);
+    }
   }
   if (regGoogle) $('regName').value = regGoogle.name;
   syncBelts('regBelt', 'regBirth', 'Branca');
@@ -73,8 +81,11 @@ async function saveRegistration() {
   const cpf = onlyDigits($('regCpf').value);
   const birthDate = $('regBirth').value;
   const phone = $('regPhone').value.trim();
+  const login = normalizeLogin($('regLogin').value);
+  const modality = $('regModality').value;
   const pass = $('regPass').value;
   if (name.split(/\s+/).length < 2) return msg('Informe seu nome completo.');
+  if (!loginValid($('regLogin').value)) return msg('Use de 3 a 30 letras ou números no login.');
   if (!cpfValid(cpf)) return msg('CPF inválido. Confira os números.');
   if (!birthDate || birthDate > todayISO()) return msg('Informe uma data de nascimento válida.');
   if (onlyDigits(phone).length < 10) return msg('Informe um telefone com DDD.');
@@ -83,20 +94,21 @@ async function saveRegistration() {
   if (!$('regConsent').checked) return msg('É preciso autorizar o uso dos dados para concluir a matrícula.');
 
   let st = state.students.find(s => s.cpf === cpf);
-  if (st && st.passHash) return msg('Este CPF já tem cadastro. Entre com CPF e senha e depois vincule sua conta Google.');
+  if (st && st.passHash) return msg('Este CPF já tem cadastro. Entre com seu login e senha e depois vincule sua conta Google.');
   if (st && st.googleUid) return msg('Este CPF já tem cadastro. Entre com o Google.');
   if (st && st.id !== regExistingId) return msg('Este CPF já está vinculado a um aluno. Feche esta tela e tente entrar.');
+  if (state.students.some(s => s.login === login && s.id !== st?.id)) return msg('Este login já está em uso. Escolha outro.');
 
   const passSalt = regGoogle ? '' : randomHex(16);
   const passHash = regGoogle ? '' : await hashPass(pass, passSalt);
   if (st) {
-    Object.assign(st, { name, birthDate, phone, passSalt, passHash });
+    Object.assign(st, { name, login, birthDate, phone, modality, passSalt, passHash });
     if (regPhotoData) st.photo = regPhotoData;
   } else {
     const plan = $('regPlan').value;
     const belt = $('regBelt').value;
     st = {
-      id: 's_' + Date.now(), name, cpf, birthDate, phone, belt, status: 'Ativa', plan,
+      id: 's_' + Date.now(), name, login, cpf, birthDate, phone, modality, belt, status: 'Ativa', plan,
       fee: state.settings.plans[plan] ?? 0,
       dueDay: Math.min(28, Math.max(1, Number($('regDueDay').value) || 10)),
       preferredMethod: $('regMethod').value, photo: regPhotoData,
@@ -163,6 +175,7 @@ function renderStudentScreen(justRegistered) {
       <span>${(st.classes || 0) >= 70 ? 'Aulas concluídas! Aguardando o professor.' : 'aulas para a graduação'}</span>
     </div>
     <div class="stu-info">
+      <div class="kpi"><span class="muted">Modalidade</span><strong>${esc(st.modality || 'Jiu-Jitsu')}</strong></div>
       <div class="kpi"><span class="muted">Plano</span><strong>${planLabel(st.plan)} — ${money(st.fee)}</strong><small class="muted">Vencimento todo dia ${st.dueDay}</small></div>
       <div class="kpi"><span class="muted">Graus na faixa</span><strong>${degreesOf(st)}/${maxDegrees(st.belt)}</strong></div>
       <div class="kpi"><span class="muted">Aulas neste ciclo</span><strong>${st.classes || 0}/70</strong>

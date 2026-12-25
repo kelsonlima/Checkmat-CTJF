@@ -4,6 +4,9 @@
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeId = v => String(v ?? '').replace(/[^\w-]/g, '_');
+const normalizeLogin = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const loginFromName = name => normalizeLogin(String(name || '').replace(/\s+/g, ''));
+const loginValid = v => /^[a-z0-9]{3,30}$/i.test(String(v || '').trim());
 const money = n => 'R$ ' + (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function ageOf(birth) {
   if (!birth) return null;

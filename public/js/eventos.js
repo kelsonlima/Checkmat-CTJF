@@ -34,7 +34,6 @@ const ACTIONS = {
   logout: () => logout(),
   maskCpfInput: el => maskCpfInput(el),
   moveStock: () => moveStock(),
-  onAuthIdInput: el => onAuthIdInput(el),
   onPlanChange: () => onPlanChange(),
   onRegPhoto: (el, event) => onRegPhoto(event),
   openLogin: () => openLogin(),

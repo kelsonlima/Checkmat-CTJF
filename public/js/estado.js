@@ -60,9 +60,10 @@ function normalizeState(raw) {
 
   s.students = arr(s.students).map(st => ({
     phone: '', birthDate: '', plan: 'basico', history: [], classes: 0, degrees: 0, face: null, status: 'Ativa', fee: 0, dueDay: 10, belt: 'Branca',
-    cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '',
+    login: '', cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '',
     ...st,
     id: safeId(st.id),
+    login: normalizeLogin(st.login || loginFromName(st.name)),
     plan: PLANS[st.plan] ? st.plan : 'basico', // planos antigos (mensal etc.) passam para o Básico, mantendo o valor
     degrees: Math.min(st.belt === 'Preta' ? 6 : 4, Math.max(0, Number(st.degrees) || 0)),
     paidUntilYm: st.paidUntilYm ?? st.lastPaidYm ?? ''

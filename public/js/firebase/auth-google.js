@@ -54,7 +54,7 @@ window.googleLogin = async () => {
   }
 };
 
-// Aluno que já entrava com CPF e senha passa a poder entrar com o Google.
+// Aluno que já entrava com login e senha passa a poder entrar com o Google.
 window.googleLink = async () => {
   const id = currentStudentId;
   try {

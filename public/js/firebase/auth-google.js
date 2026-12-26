@@ -1,7 +1,7 @@
 // Login com Google (Firebase Authentication).
 // Os demais arquivos do site são scripts comuns; este é um módulo e usa as funções globais deles.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { firebaseConfig, adminEmails } from './config.js';
 
@@ -16,6 +16,8 @@ const ERROS = {
   'auth/popup-closed-by-user': 'Login cancelado.',
   'auth/cancelled-popup-request': 'Login cancelado.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups para este site.',
+  'auth/user-cancelled': 'Login cancelado.',
+  'auth/web-storage-unsupported': 'Seu navegador bloqueou o armazenamento necessário para autenticação.',
   'auth/unauthorized-domain': 'Este endereço não está autorizado no Firebase (Authentication > Settings > Authorized domains).',
   'auth/operation-not-allowed': 'Ative o provedor Google no Firebase (Authentication > Sign-in method).'
 };
@@ -36,23 +38,46 @@ async function ehAdmin(user) {
 
 window.googleSignOut = () => { if (auth.currentUser) signOut(auth).catch(console.error); };
 
+async function handleGoogleUser(user) {
+  if (await ehAdmin(user)) return enterApp();
+  const aluno = state.students.find(s => s.googleUid === user.uid);
+  if (aluno) return showStudentScreen(aluno.id, false);
+  openRegister('', {
+    google: { uid: user.uid, email: user.email, name: user.displayName || '' },
+    note: `Conta ${user.email} conectada. Complete sua matrícula.`
+  });
+}
+
 window.googleLogin = async () => {
   setAuthMsg('');
   try {
-    const { user } = await signInWithPopup(auth, provider);
-    if (await ehAdmin(user)) return enterApp();
-    const aluno = state.students.find(s => s.googleUid === user.uid);
-    if (aluno) return showStudentScreen(aluno.id, false);
-    openRegister('', {
-      google: { uid: user.uid, email: user.email, name: user.displayName || '' },
-      note: `Conta ${user.email} conectada. Complete sua matrícula.`
-    });
+    await signInWithRedirect(auth, provider);
   } catch (e) {
     console.error(e);
     window.googleSignOut();
     setAuthMsg(mensagem(e));
   }
 };
+
+async function processRedirectResult() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) {
+      setAuthMsg('');
+      await handleGoogleUser(result.user);
+    }
+  } catch (e) {
+    console.error(e);
+    window.googleSignOut();
+    setAuthMsg(mensagem(e));
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', processRedirectResult, { once: true });
+} else {
+  processRedirectResult();
+}
 
 // Aluno que já entrava com login e senha passa a poder entrar com o Google.
 window.googleLink = async () => {

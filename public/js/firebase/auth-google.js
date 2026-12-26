@@ -1,12 +1,12 @@
 // Login com Google (Firebase Authentication).
 // Os demais arquivos do site são scripts comuns; este é um módulo e usa as funções globais deles.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { firebaseConfig, adminEmails } from './config.js';
 
 const app = initializeApp(firebaseConfig);
-// Persistência local é necessária para o Firebase restaurar o usuário após o redirecionamento.
+// Persistência local mantém o usuário autenticado durante o fluxo de pop-up.
 const auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
@@ -37,6 +37,7 @@ async function ehAdmin(user) {
 }
 
 let handledGoogleUid = '';
+let linkingGoogle = false;
 
 window.googleSignOut = () => {
   handledGoogleUid = '';
@@ -59,7 +60,8 @@ window.googleLogin = async () => {
   setAuthMsg('');
   handledGoogleUid = '';
   try {
-    await signInWithRedirect(auth, provider);
+    const { user } = await signInWithPopup(auth, provider);
+    await handleGoogleUser(user);
   } catch (e) {
     console.error(e);
     window.googleSignOut();
@@ -68,35 +70,16 @@ window.googleLogin = async () => {
 };
 
 onAuthStateChanged(auth, user => {
-  if (user) handleGoogleUser(user).catch(e => {
+  if (user && !linkingGoogle) handleGoogleUser(user).catch(e => {
     console.error(e);
     setAuthMsg(mensagem(e));
   });
 });
 
-async function processRedirectResult() {
-  try {
-    const result = await getRedirectResult(auth);
-    if (result?.user) {
-      setAuthMsg('');
-      await handleGoogleUser(result.user);
-    }
-  } catch (e) {
-    console.error(e);
-    window.googleSignOut();
-    setAuthMsg(mensagem(e));
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', processRedirectResult, { once: true });
-} else {
-  processRedirectResult();
-}
-
 // Aluno que já entrava com login e senha passa a poder entrar com o Google.
 window.googleLink = async () => {
   const id = currentStudentId;
+  linkingGoogle = true;
   try {
     const { user } = await signInWithPopup(auth, provider);
     const aluno = state.students.find(s => s.id === id);
@@ -109,6 +92,7 @@ window.googleLink = async () => {
     console.error(e);
     alert(mensagem(e));
   } finally {
+    linkingGoogle = false;
     window.googleSignOut();
   }
 };

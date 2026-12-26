@@ -105,7 +105,7 @@ button:hover { filter: brightness(1.1); }
   #landing { --u: 1px; }
   #landing .hero-section { min-height: auto; }
   #landing .hero { width: calc(100% - 48px); max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: 516px minmax(0, 1fr) 320px; gap: 32px; align-items: start; padding: 0; }
-  #landing .emblems { grid-template-columns: repeat(2, 250px); gap: 16px; margin-top: 56px; align-self: start; }
+  #landing .emblems { grid-template-columns: repeat(2, 250px); gap: 16px; margin-top: 0; align-self: start; }
   #landing .hero-copy { margin: 0; width: auto; text-align: left; }
   #landing .hero-copy > .tag { position: static; }
   #landing .chips-row { justify-content: flex-start; padding-left: 0; }

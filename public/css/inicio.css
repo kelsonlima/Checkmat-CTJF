@@ -70,18 +70,44 @@ button:hover { filter: brightness(1.1); }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 0;
-  overflow: hidden;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: #3c4043;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
 }
-#landing .google-btn img {
-  display: block;
-  width: 100%;
-  height: 44px;
-  object-fit: contain;
-  object-position: center;
+#landing .google-btn:hover {
+  background: #f7f7f7;
+  border-color: #c7c7c7;
+  filter: none;
+}
+#landing .google-mark {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  background: conic-gradient(from -45deg, #4285f4 0 25%, #34a853 25% 50%, #fbbc05 50% 75%, #ea4335 75%);
+}
+#landing .google-mark::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+#landing .google-mark::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 7px;
+  width: 9px;
+  height: 6px;
+  background: #4285f4;
 }
 #landing .auth-card > .sep { margin: 8px 0; }
 #landing .auth-or { display: flex; align-items: center; gap: 10px; font-size: 12px !important; color: #aaa; margin: 8px 0 8px; }

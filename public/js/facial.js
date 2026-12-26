@@ -13,11 +13,43 @@ function loadFaceApi() {
     document.head.appendChild(s);
   }).then(() => Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet']
     .map(n => faceapi.nets[n].loadFromUri(FACE_BASE + '/model'))))
-    .catch(e => { faceReady = null; throw e; });
+    .catch(e => {
+      faceReady = null;
+      const error = new Error('Falha ao carregar reconhecimento facial');
+      error.name = 'FaceApiLoadError';
+      error.cause = e;
+      throw error;
+    });
   return faceReady;
 }
 const faceMsg = t => { $('faceMsg').textContent = t; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function cameraErrorMessage(e) {
+  if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') return 'Permita o uso da câmera no navegador.';
+  if (e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError') return 'Nenhuma câmera foi encontrada neste dispositivo.';
+  if (e.name === 'NotReadableError' || e.name === 'TrackStartError') return 'A câmera está em uso por outro aplicativo. Feche-o e tente novamente.';
+  if (e.name === 'SecurityError') return 'Abra o reconhecimento em uma página HTTPS.';
+  if (e.name === 'NotSupportedError') return 'Este navegador não suporta acesso à câmera.';
+  if (e.name === 'AbortError') return 'A câmera não iniciou. Tente novamente.';
+  return 'Não foi possível abrir o reconhecimento. Confira a câmera e a internet.';
+}
+
+async function requestCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const e = new Error('Câmera não suportada');
+    e.name = 'NotSupportedError';
+    throw e;
+  }
+  try {
+    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+  } catch (e) {
+    if (e.name === 'OverconstrainedError' || e.name === 'NotFoundError') {
+      return navigator.mediaDevices.getUserMedia({ video: true });
+    }
+    throw e;
+  }
+}
 
 // Abre a câmera. Devolve o número da sessão, ou 0 se falhou ou foi fechada.
 async function startCamera(title) {
@@ -28,14 +60,16 @@ async function startCamera(title) {
   $('faceModal').classList.remove('hidden');
   try {
     await loadFaceApi();
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    const stream = await requestCamera();
     if (session !== faceSession) { stream.getTracks().forEach(t => t.stop()); return 0; }
     faceStream = stream;
     $('faceVideo').srcObject = stream;
     await $('faceVideo').play();
   } catch (e) {
     console.error(e);
-    if (session === faceSession) faceMsg(e.name === 'NotAllowedError' ? 'Permita o uso da câmera no navegador.' : 'Não foi possível abrir o reconhecimento. Confira a câmera e a internet.');
+    if (session === faceSession) faceMsg(e.name === 'FaceApiLoadError'
+      ? 'Não foi possível carregar o reconhecimento. Confira a internet.'
+      : cameraErrorMessage(e));
     return 0;
   }
   return session === faceSession ? session : 0;

@@ -5,16 +5,16 @@
    Grafite + laranja. Verde reservado para WhatsApp e matrícula.
    ===================================================================== */
 :root {
-  --bg: #202124;          /* fundo principal */
-  --section: #292B30;     /* fundo das seções */
-  --card: #303238;        /* cartões */
-  --surface: #292B30;
-  --surface-2: #303238;
+  --bg: #111111;          /* fundo principal */
+  --section: #242424;     /* fundo das seções */
+  --card: #303137;        /* cartões */
+  --surface: #242424;
+  --surface-2: #303137;
   --border: #40434b;
-  --text: #F5F5F5;
+  --text: #FFFFFF;
   --muted: #b9bcc4;
-  --orange: #F97316;
-  --orange-2: #fb923c;
+  --orange: #FF791C;
+  --orange-2: #ff8f42;
   --green: #22C55E;
   --ok: #22C55E;
   --warn: #eab308;

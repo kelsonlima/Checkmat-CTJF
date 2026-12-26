@@ -152,7 +152,14 @@ function renderStudents() {
 }
 
 function renderGraduation() {
-  $('gradBody').innerHTML = state.students.map(s => {
+  const query = ($('gradSearch')?.value || '').trim().toLocaleLowerCase('pt-BR');
+  const students = state.students.filter(s => {
+    if (!query) return true;
+    return [s.name, s.login, s.cpf].some(value =>
+      String(value || '').toLocaleLowerCase('pt-BR').includes(query));
+  });
+
+  $('gradBody').innerHTML = students.map(s => {
     const pct = Math.min(100, Math.round((s.classes / 70) * 100));
     const nextBelt = nextBeltFor(s);
     const readyForNext = degreesOf(s) === maxDegrees(s.belt) && nextBelt;
@@ -170,5 +177,5 @@ function renderGraduation() {
       <td class="actions"><button class="btn-primary" data-click="addDegree" data-arg="${s.id}">+1 grau</button>
         <button data-click="removeDegree" data-arg="${s.id}" ${degreesOf(s) ? '' : 'disabled'}>−1 grau</button></td>
     </tr>`;
-  }).join('');
+  }).join('') || '<tr><td colspan="6" class="graduation-empty">Nenhum aluno encontrado.</td></tr>';
 }

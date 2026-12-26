@@ -46,7 +46,11 @@ function renderTrainings() {
   fillSelect('trStudent', studentOptions(true));
   fillSelect('trMonth', '<option value="">Todos os meses</option>' +
     MONTH_NAMES.map((name, i) => `<option value="${i + 1}">${name}</option>`).join(''));
-  const years = new Set([String(new Date().getFullYear()), ...state.attendance.map(a => a.date.slice(0, 4))]);
+  const years = new Set([
+    String(new Date().getFullYear()),
+    ...Array.from({ length: 14 }, (_, i) => String(2027 + i)),
+    ...state.attendance.map(a => a.date.slice(0, 4))
+  ]);
   fillSelect('trYear', '<option value="">Todos os anos</option>' +
     [...years].sort((a, b) => Number(b) - Number(a)).map(y => `<option value="${y}">${y}</option>`).join(''));
   const sid = $('trStudent').value;

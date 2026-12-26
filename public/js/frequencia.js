@@ -44,10 +44,18 @@ function renderAttendance() {
 
 function renderTrainings() {
   fillSelect('trStudent', studentOptions(true));
+  fillSelect('trMonth', '<option value="">Todos os meses</option>' +
+    MONTH_NAMES.map((name, i) => `<option value="${i + 1}">${name}</option>`).join(''));
+  const years = new Set([String(new Date().getFullYear()), ...state.attendance.map(a => a.date.slice(0, 4))]);
+  fillSelect('trYear', '<option value="">Todos os anos</option>' +
+    [...years].sort((a, b) => Number(b) - Number(a)).map(y => `<option value="${y}">${y}</option>`).join(''));
   const sid = $('trStudent').value;
   const month = $('trMonth').value;
+  const year = $('trYear').value;
   const list = state.attendance
-    .filter(a => (!sid || a.studentId === sid) && (!month || a.date.startsWith(month)))
+    .filter(a => (!sid || a.studentId === sid) &&
+      (!year || a.date.startsWith(year)) &&
+      (!month || a.date.slice(5, 7) === String(month).padStart(2, '0')))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const cards = [`<div class="kpi"><span class="muted">Treinos no período</span><strong>${list.length}</strong></div>`];

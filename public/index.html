@@ -373,9 +373,10 @@
       <div id="tab-trainings" class="panel hidden">
         <h2 class="panel-title">Histórico de Treinos</h2>
         <p class="muted">Consulte os treinos de cada aluno por mês e acompanhe a evolução rumo às 70 aulas.</p>
-        <div class="cols-2">
+        <div class="cols-3">
           <label class="field"><span>Aluno</span><select id="trStudent" data-change="renderTrainings"></select></label>
-          <label class="field"><span>Mês (deixe vazio para ver tudo)</span><input id="trMonth" type="month" data-change="renderTrainings" /></label>
+          <label class="field"><span>Mês</span><select id="trMonth" data-change="renderTrainings"></select></label>
+          <label class="field"><span>Ano</span><select id="trYear" data-change="renderTrainings"></select></label>
         </div>
         <div id="trSummary" class="mini-kpis"></div>
         <div class="table-wrap">

@@ -1,13 +1,13 @@
 // Login com Google (Firebase Authentication).
 // Os demais arquivos do site são scripts comuns; este é um módulo e usa as funções globais deles.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { firebaseConfig, adminEmails } from './config.js';
 
 const app = initializeApp(firebaseConfig);
-// A sessão fica só na memória: num computador compartilhado, fechar ou recarregar a página sai da conta.
-const auth = initializeAuth(app, { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+// Persistência local é necessária para o Firebase restaurar o usuário após o redirecionamento.
+const auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: 'select_account' });
@@ -36,9 +36,16 @@ async function ehAdmin(user) {
   }
 }
 
-window.googleSignOut = () => { if (auth.currentUser) signOut(auth).catch(console.error); };
+let handledGoogleUid = '';
+
+window.googleSignOut = () => {
+  handledGoogleUid = '';
+  if (auth.currentUser) signOut(auth).catch(console.error);
+};
 
 async function handleGoogleUser(user) {
+  if (handledGoogleUid === user.uid) return;
+  handledGoogleUid = user.uid;
   if (await ehAdmin(user)) return enterApp();
   const aluno = state.students.find(s => s.googleUid === user.uid);
   if (aluno) return showStudentScreen(aluno.id, false);
@@ -50,6 +57,7 @@ async function handleGoogleUser(user) {
 
 window.googleLogin = async () => {
   setAuthMsg('');
+  handledGoogleUid = '';
   try {
     await signInWithRedirect(auth, provider);
   } catch (e) {
@@ -58,6 +66,13 @@ window.googleLogin = async () => {
     setAuthMsg(mensagem(e));
   }
 };
+
+onAuthStateChanged(auth, user => {
+  if (user) handleGoogleUser(user).catch(e => {
+    console.error(e);
+    setAuthMsg(mensagem(e));
+  });
+});
 
 async function processRedirectResult() {
   try {

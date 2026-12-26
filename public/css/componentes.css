@@ -18,6 +18,13 @@ button:hover { border-color: var(--orange); }
   box-shadow: 0 6px 18px rgba(249, 115, 22, .25);
 }
 .btn-primary:hover { background: var(--orange-2); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent;
+  color: var(--orange);
+  border-color: var(--orange);
+  font-weight: 700;
+}
+.btn-outline:hover { background: rgba(249, 115, 22, .12); border-color: var(--orange); }
 .btn-wa {
   background: var(--green);
   color: #052e16;

@@ -29,12 +29,12 @@ const ACTIONS = {
   editStudent: el => editStudent(el.dataset.arg),
   exportBackup: () => exportBackup(),
   exportRevenueCsv: () => exportRevenueCsv(),
+  filterGraduation: () => renderGraduation(),
   focusPassword: () => $('authPass').focus(),
   importBackup: (el, event) => importBackup(event),
   logout: () => logout(),
   maskCpfInput: el => maskCpfInput(el),
   moveStock: () => moveStock(),
-  onAuthIdInput: el => onAuthIdInput(el),
   onPlanChange: () => onPlanChange(),
   onRegPhoto: (el, event) => onRegPhoto(event),
   openLogin: () => openLogin(),
@@ -63,7 +63,6 @@ const ACTIONS = {
   switchTab: el => switchTab(el.dataset.arg),
   toggleEditAbout: () => toggleEditAbout(),
   updateRegPlanInfo: () => updateRegPlanInfo(),
-  uploadProfPhoto: (el, event) => uploadProfPhoto(event, Number(el.dataset.arg)),
 };
 
 function runAction(type, event) {

@@ -11,7 +11,8 @@
   display: flex; flex-direction: column; gap: 6px;
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
 }
-.side-brand { padding: 8px 10px 16px; font-size: 20px; }
+.side-brand { padding: 8px 10px 16px; font-size: 20px; gap: 10px; }
+.side-brand-logo { width: 38px; height: 38px; object-fit: contain; flex: none; }
 .side-footer { margin-top: auto; display: grid; gap: 8px; padding-top: 12px; }
 .nav-btn { text-align: left; background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; }
 .nav-btn.active, .nav-btn:hover { background: rgba(249, 115, 22, .14); color: var(--text); border-color: rgba(249, 115, 22, .45); }
@@ -29,6 +30,19 @@
 .mini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0 6px; }
 .panel { background: var(--section); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
 .panel-title { margin-top: 0; }
+.graduation-search {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  margin: 16px 0 4px;
+}
+.graduation-search label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.graduation-search input { min-height: 42px; }
+.graduation-empty { padding: 24px 8px; text-align: center; color: var(--muted); }
 .subpanel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }

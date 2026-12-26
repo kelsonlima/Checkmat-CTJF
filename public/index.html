@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkmat CTJF — Sistema de Gestão de Jiu-Jitsu</title>
+  <link rel="icon" type="image/png" href="assets/img/checkmat-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/componentes.css" />
   <link rel="stylesheet" href="css/topo.css" />
@@ -16,49 +17,40 @@
   <link rel="stylesheet" href="css/painel.css" />
   <link rel="stylesheet" href="css/planos.css" />
   <link rel="stylesheet" href="css/utilitarios.css" />
+  <link rel="stylesheet" href="css/inicio.css" />
 </head>
 <body>
 
   <!-- LANDING PAGE -->
   <section id="landing">
     <header class="topbar">
-      <a class="brand" href="#inicio"><span class="brand-mark"></span><span>CHECKMAT <b>CTJF</b></span></a>
-      <nav class="top-nav" aria-label="Seções do site">
-        <a href="#inicio">Início</a>
+      <a class="brand" href="#inicio">
+        <img class="brand-logo" src="assets/img/checkmat-logo.png" alt="" />
+        <img class="brand-wordmark" src="assets/img/checkmat-wordmark.png" alt="Checkmat CTJF" />
+      </a>
+      <nav id="landingNav" class="top-nav" aria-label="Seções do site">
+        <a class="active" href="#inicio">Início</a>
+        <a href="#contato">Unidades</a>
         <a href="#plans">Planos</a>
         <a href="#matricula">Matrícula</a>
-        <a href="#contato">Contato</a>
       </nav>
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="landingNav">
+        <span></span><span></span><span></span>
+      </button>
       <div class="topbar-actions">
         <button class="btn-primary" data-click="openLogin">ENTRAR</button>
       </div>
     </header>
 
-    <!-- APRESENTAÇÃO: foto à esquerda, texto ao lado, login à direita -->
+    <!-- APRESENTAÇÃO: emblemas à esquerda, texto ao lado, login à direita -->
     <section class="hero-section" id="inicio">
       <div class="hero">
-        <div class="profs">
-          <div class="prof-card">
-            <img id="profImg0" class="prof-photo" src="assets/img/professor.webp" alt="Foto do Prof. Jardson, Checkmat CTJF" />
-            <h3 id="profName0" class="prof-name">Prof. Jardson</h3>
-            <span class="tag">Professor Responsável</span>
-            <div class="u-mt-10 admin-only">
-              <label class="btn-small btn-primary pick-btn">
-                Trocar foto
-                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="0" />
-              </label>
-            </div>
+        <div class="emblems">
+          <div class="emblem-card emblem-card-dark">
+            <img class="emblem-photo" src="assets/img/escola-de-lutas-emblema.png" alt="Emblema da Escola de Lutas" />
           </div>
-          <div class="prof-card">
-            <img id="profImg1" class="prof-photo" src="assets/img/professor-esau.webp" alt="Foto do Prof. Esau, Checkmat CTJF" />
-            <h3 id="profName1" class="prof-name">Prof. Esau</h3>
-            <span class="tag">Professor Responsável</span>
-            <div class="u-mt-10 admin-only">
-              <label class="btn-small btn-primary pick-btn">
-                Trocar foto
-                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="1" />
-              </label>
-            </div>
+          <div class="emblem-card emblem-card-light">
+            <img class="emblem-photo rio-tinto-logo" src="assets/img/checkmat-rio-tinto.png" alt="Logotipo Checkmat Rio Tinto" />
           </div>
         </div>
 
@@ -89,15 +81,18 @@
         <aside class="auth-card" id="authCard">
           <span class="tag">Área do Aluno</span>
           <h2>Entrar</h2>
-          <p class="u-text-14 u-mt-0 muted">Entre com sua conta Google, ou com CPF e senha. Se ainda não tem cadastro, você faz a matrícula.</p>
+          <p class="u-text-14 u-mt-0 muted">Entre com sua conta Google, ou com login e senha. Se ainda não tem cadastro, você faz a matrícula.</p>
           <button class="u-full btn-wa" data-click="openCheckin">Check-in por reconhecimento facial</button>
           <hr class="sep" />
-          <button class="u-full google-btn" data-click="loginGoogle">Entrar com Google</button>
-          <p class="u-text-13 muted auth-or">ou use CPF e senha</p>
+          <button class="u-full google-btn" data-click="loginGoogle" aria-label="Entrar com Google">
+            <img src="assets/img/botao-google-neon.png" alt="" />
+          </button>
+          <p class="u-text-13 muted auth-or">ou use login e senha</p>
           <div class="form-grid">
-            <label class="field"><span>CPF</span><input id="authId" placeholder="000.000.000-00" autocomplete="username" data-input="onAuthIdInput" data-enter="focusPassword" /></label>
-            <label class="field"><span>Senha</span><input id="authPass" type="password" autocomplete="current-password" data-enter="authSubmit" /></label>
+            <label class="field"><span>Login</span><input id="authLogin" placeholder="Digite aqui seu login" autocomplete="username" data-enter="focusPassword" /></label>
+            <label class="field"><span>Senha</span><input id="authPass" type="password" placeholder="Digite aqui sua senha" autocomplete="current-password" data-enter="authSubmit" /></label>
           </div>
+          <button class="u-full u-mt-14 btn-wa" data-click="openRegister">Me cadastrar</button>
           <button class="u-full u-mt-14 btn-primary" data-click="authSubmit">Entrar</button>
           <p id="authMsg" class="form-msg"></p>
         </aside>
@@ -134,7 +129,7 @@
           <h2>Como <span class="accent">começar</span></h2>
         </div>
         <div class="steps">
-          <article class="step"><span class="step-n">1</span><h3>Informe seu CPF</h3><p class="muted">No cartão de login, digite seu CPF. Se for novo, abrimos sua matrícula.</p></article>
+          <article class="step"><span class="step-n">1</span><h3>Informe seu login</h3><p class="muted">No cartão de login, digite seu usuário. Se for novo, faça sua matrícula.</p></article>
           <article class="step"><span class="step-n">2</span><h3>Escolha plano e pagamento</h3><p class="muted">Básico, Gold ou Diamante, pagando por Pix, cartão ou dinheiro.</p></article>
           <article class="step"><span class="step-n">3</span><h3>Comece a treinar</h3><p class="muted">Pronto: você faz parte da Checkmat CTJF e acompanha sua faixa e suas aulas.</p></article>
         </div>
@@ -164,7 +159,10 @@
 
     <footer class="site-footer">
       <div class="container foot-row">
-        <div class="brand"><span class="brand-mark"></span><span>CHECKMAT <b>CTJF</b></span></div>
+        <div class="brand">
+          <img class="brand-logo" src="assets/img/checkmat-logo.png" alt="" />
+          <img class="brand-wordmark" src="assets/img/checkmat-wordmark.png" alt="Checkmat CTJF" />
+        </div>
         <p class="muted">Jiu-Jitsu Brasileiro • WhatsApp <span id="footerWa"></span> • © <span id="footerYear"></span> Checkmat CTJF</p>
       </div>
     </footer>
@@ -183,9 +181,16 @@
       <h3 class="reg-title">Dados pessoais</h3>
       <div class="cols-2">
         <label class="field"><span>Nome completo *</span><input id="regName" autocomplete="name" /></label>
+        <label class="field"><span>Login *</span><input id="regLogin" placeholder="Digite aqui seu login" autocomplete="username" /></label>
         <label class="field"><span>CPF *</span><input id="regCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
         <label class="field"><span>Data de nascimento *</span><input id="regBirth" type="date" data-change="syncRegBelts" /></label>
         <label class="field"><span>Telefone / WhatsApp *</span><input id="regPhone" inputmode="tel" placeholder="(83) 99999-9999" /></label>
+        <label class="field"><span>Modalidade *</span>
+          <select id="regModality">
+            <option value="Jiu-Jitsu">Jiu-Jitsu</option>
+            <option value="Muay Thai">Muay Thai</option>
+          </select>
+        </label>
       </div>
 
       <h3 class="reg-title">Sua foto</h3>
@@ -246,7 +251,7 @@
   <!-- APP SHELL -->
   <section id="app" class="app-shell hidden">
     <aside class="sidebar">
-      <div class="brand side-brand"><span class="brand-dot"></span> CTJF PAINEL</div>
+      <div class="brand side-brand"><img class="side-brand-logo" src="assets/img/checkmat-logo.png" alt="" /> <span>CTJF PAINEL</span></div>
       <button class="nav-btn active" data-tab="overview" data-click="switchTab" data-arg="overview">Visão Geral e Alertas</button>
       <button class="nav-btn" data-tab="students" data-click="switchTab" data-arg="students">Alunos e Matrículas</button>
       <button class="nav-btn" data-tab="graduation" data-click="switchTab" data-arg="graduation">Graduação (70 Aulas)</button>
@@ -280,9 +285,16 @@
         <h2 class="panel-title">Cadastro de Alunos</h2>
         <div class="cols-2">
           <label class="field"><span>Nome completo</span><input id="stName" placeholder="Nome completo" /></label>
+          <label class="field"><span>Login</span><input id="stLogin" placeholder="Digite aqui seu login" autocomplete="username" /></label>
           <label class="field"><span>Telefone / WhatsApp</span><input id="stPhone" placeholder="(83) 99999-9999" /></label>
-          <label class="field"><span>CPF (login do aluno)</span><input id="stCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
+          <label class="field"><span>CPF do aluno</span><input id="stCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
           <label class="field"><span>Data de nascimento</span><input id="stBirth" type="date" data-change="syncStudentBelts" /></label>
+          <label class="field"><span>Modalidade</span>
+            <select id="stModality">
+              <option value="Jiu-Jitsu">Jiu-Jitsu</option>
+              <option value="Muay Thai">Muay Thai</option>
+            </select>
+          </label>
           <label class="field"><span>Faixa</span>
             <select id="stBelt">
               <option>Branca</option><option>Cinza e branca</option><option>Cinza</option><option>Cinza e preta</option>
@@ -313,7 +325,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Aluno</th><th>Faixa</th><th>Matrícula</th><th>Aulas</th><th>Plano</th><th>Ações</th></tr>
+              <tr><th>Aluno</th><th>Modalidade</th><th>Faixa</th><th>Matrícula</th><th>Aulas</th><th>Plano</th><th>Ações</th></tr>
             </thead>
             <tbody id="studentsBody"></tbody>
           </table>
@@ -323,10 +335,14 @@
       <!-- GRADUATION -->
       <div id="tab-graduation" class="panel hidden">
         <h2 class="panel-title">Graduação — Ciclo de 70 Aulas</h2>
+        <div class="graduation-search">
+          <label for="gradSearch">Pesquisar aluno</label>
+          <input id="gradSearch" type="search" placeholder="Digite o nome, login ou CPF" autocomplete="off" data-input="filterGraduation" />
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Aluno</th><th>Faixa Atual</th><th>Graus na Faixa</th><th>Progresso (70)</th><th>Histórico</th><th>Ação</th></tr>
+              <tr><th>Aluno</th><th>Faixa Atual</th><th>Graus na Faixa</th><th>Progresso (70)</th><th>Graus Completos</th><th>Ação</th></tr>
             </thead>
             <tbody id="gradBody"></tbody>
           </table>
@@ -588,6 +604,7 @@
   <script src="js/alertas.js" defer></script>
   <script src="js/configuracoes.js" defer></script>
   <script src="js/facial.js" defer></script>
+  <script src="js/visual.js" defer></script>
   <script src="js/eventos.js" defer></script>
   <script src="js/main.js" defer></script>
   <script type="module" src="js/firebase/auth-google.js"></script>

@@ -9,10 +9,6 @@ Atualmente, oferecemos aulas de duas modalidades: Muay Thai e Jiu-Jitsu, represe
 Somos uma equipe devidamente legalizada e filiada às principais federações das modalidades, garantindo compromisso, organização e seriedade em nossas atividades.
 
 Contamos com unidades nos municípios de Rio Tinto, Mataraca e Marcação, levando o ensino das artes marciais e seus valores a diferentes comunidades.`,
-  profs: [
-    { id: 'jardson', name: 'Prof. Jardson', photo: null },
-    { id: 'esau', name: 'Prof. Esau', photo: null }
-  ],
   settings: {
     whatsapp: '(83) 99676-9267',
     pixKey: '',
@@ -50,19 +46,16 @@ function normalizeState(raw) {
       : base.settings.planFeatures[key];
   }
   delete s.auth; // a antiga senha do administrador não é mais usada
-  // fotos dos professores (a foto única da versão anterior vira a do Prof. Jardson)
-  s.profs = base.profs.map((b, i) => ({
-    ...b,
-    photo: String(raw.profs?.[i]?.photo || (i === 0 ? raw.profPhoto : '') || '').startsWith('data:image/') ? (raw.profs?.[i]?.photo || raw.profPhoto) : null
-  }));
+  delete s.profs;
   delete s.profPhoto;
   const arr = v => (Array.isArray(v) ? v : []);
 
   s.students = arr(s.students).map(st => ({
     phone: '', birthDate: '', plan: 'basico', history: [], classes: 0, degrees: 0, face: null, status: 'Ativa', fee: 0, dueDay: 10, belt: 'Branca',
-    cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '',
+    login: '', cpf: '', passHash: '', passSalt: '', photo: '', preferredMethod: '',
     ...st,
     id: safeId(st.id),
+    login: normalizeLogin(st.login || loginFromName(st.name)),
     plan: PLANS[st.plan] ? st.plan : 'basico', // planos antigos (mensal etc.) passam para o Básico, mantendo o valor
     degrees: Math.min(st.belt === 'Preta' ? 6 : 4, Math.max(0, Number(st.degrees) || 0)),
     paidUntilYm: st.paidUntilYm ?? st.lastPaidYm ?? ''

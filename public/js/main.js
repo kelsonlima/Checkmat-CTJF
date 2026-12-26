@@ -28,7 +28,7 @@ function renderAll() {
 }
 
 // Qualquer função do painel só executa com o administrador logado
-['uploadProfPhoto', 'toggleEditAbout', 'saveAbout', 'saveStudent', 'editStudent', 'deleteStudent', 'enrollFace', 'removeFace', 'addDegree', 'removeDegree', 'changeBelt',
+['toggleEditAbout', 'saveAbout', 'saveStudent', 'editStudent', 'deleteStudent', 'enrollFace', 'removeFace', 'addDegree', 'removeDegree', 'changeBelt',
  'registerAttendance', 'removeAttendance', 'payFee', 'cobrarAluno', 'parabenizar', 'exportRevenueCsv',
  'saveProduct', 'editProduct', 'deleteProduct', 'sellProduct', 'moveStock', 'saveSettings', 'savePlans',
   'exportBackup', 'importBackup', 'resetAccess'].forEach(name => {

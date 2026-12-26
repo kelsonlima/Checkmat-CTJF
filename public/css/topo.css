@@ -2,30 +2,50 @@
 
 /* ---------- topo ---------- */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 14px 32px;
+  padding: 10px 80px;
   background: rgba(32, 33, 36, .88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  border-bottom: 2px solid var(--orange);
 }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 800; font-size: 22px; letter-spacing: .06em; color: var(--text); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 38px;
+  max-width: 260px;
+  object-fit: contain;
+}
+.brand-wordmark {
+  display: block;
+  width: auto;
+  height: 26px;
+  max-width: 160px;
+  object-fit: contain;
+}
 .brand b { color: var(--orange); font-weight: 800; }
-.brand-mark, .brand-dot {
-  width: 14px; height: 14px; border-radius: 4px; transform: rotate(45deg);
-  background: linear-gradient(135deg, #fdba74, var(--orange));
-  box-shadow: 0 0 14px rgba(249, 115, 22, .6);
-  flex: none;
+.top-nav {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  gap: 28px;
+  transform: translateX(-50%);
 }
-.brand-dot { border-radius: 999px; transform: none; width: 12px; height: 12px; }
-.top-nav { display: flex; gap: 26px; }
 .top-nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; letter-spacing: .02em; transition: color .15s; }
 .top-nav a:hover { color: var(--orange); }
-.topbar-actions { display: flex; align-items: center; gap: 14px; }
-@media (max-width: 860px) { .top-nav { display: none; } .topbar { padding: 12px 18px; } }
+.top-nav a.active { color: var(--orange); }
+.topbar-actions { display: flex; align-items: center; gap: 14px; margin-right: 68px; }
+@media (max-width: 860px) {
+  .top-nav { display: none; }
+  .topbar { padding: 12px 18px; }
+  .topbar-actions { margin-right: 0; }
+  .brand-logo { height: 38px; }
+  .brand-wordmark { height: 26px; }
+}

@@ -56,6 +56,25 @@ td.actions button { margin: 2px 0; }
 .alert-list li:first-child { border-top: 0; }
 .alert-list a { color: var(--orange); }
 
+@media (max-width: 420px) {
+  .app-shell { min-width: 0; }
+  .sidebar { padding: 8px; gap: 4px; }
+  .sidebar .nav-btn, .sidebar .side-footer button { padding: 8px 10px; font-size: 12px; }
+  .side-footer { gap: 4px; }
+  .main { padding: 12px 8px; min-width: 0; }
+  .panel { padding: 12px 10px; border-radius: 10px; }
+  .kpis, .mini-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { padding: 10px; }
+  .kpi strong { font-size: 20px; }
+  .cols-2, .cols-3 { grid-template-columns: 1fr; gap: 8px; }
+  .row { gap: 6px; }
+  .row > button { flex: 1 1 auto; min-width: 0; }
+  table { font-size: 12px; }
+  th, td { padding: 7px 5px; }
+  td.actions { white-space: normal; min-width: 116px; }
+  td.actions button { width: 100%; margin: 2px 0; padding: 7px 6px; font-size: 12px; }
+}
+
 /* gráfico de faturamento */
 .chart { display: flex; align-items: flex-end; gap: 14px; min-height: 230px; padding: 10px 4px 0; overflow-x: auto; }
 .bar-col { flex: 1; min-width: 78px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }

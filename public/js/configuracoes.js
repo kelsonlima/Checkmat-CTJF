@@ -1,13 +1,13 @@
 /* ===== Planos, configurações e backup ===== */
 
 /* ---------- configurações / backup ---------- */
-function saveSettings() {
+async function saveSettings() {
   const wa = $('cfgWhatsapp').value.trim();
   const digits = wa.replace(/\D/g, '');
   if (wa && (digits.length < 10 || digits.length > 13)) return alert('Informe o WhatsApp com DDD, por exemplo (83) 99999-9999.');
   state.settings.whatsapp = wa;
   state.settings.pixKey = $('cfgPix').value.trim();
-  saveState();
+  if (!(await saveState())) return;
   alert('Configurações salvas.');
 }
 function exportBackup() {
@@ -23,14 +23,29 @@ function importBackup(e) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      state = normalizeState(JSON.parse(reader.result));
-      saveState();
-      alert('Backup importado com sucesso.');
+      const dados = JSON.parse(reader.result);
+      // Um arquivo qualquer não pode apagar o banco: exige o formato de um backup.
+      const listas = ['students', 'attendance', 'payments', 'products', 'sales', 'stockMoves'];
+      if (!dados || typeof dados !== 'object' || !dados.settings || listas.some(k => !Array.isArray(dados[k]))) {
+        return alert('Backup inválido ou incompleto: todas as listas, inclusive pagamentos, precisam existir. Nada foi alterado.');
+      }
+      if (state.payments.length && !dados.payments.length) return alert('O backup não contém pagamentos. Para evitar perda de dados, a importação foi cancelada.');
+      if (dados.payments.some(p => !p || typeof p !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(p.date || '') || !(Number(p.amount) >= 0) || !p.studentId)) {
+        return alert('A lista de pagamentos do backup está corrompida. Nada foi alterado.');
+      }
+      if (!confirm(`A importação SUBSTITUI os dados da nuvem.\nAlunos agora: ${state.students.length}. No arquivo: ${dados.students.length}.\nO que não estiver no arquivo será apagado. Continuar?`)) return;
+      // lista que não existe no arquivo continua como está
+      const totalRegistros = listas.reduce((total, chave) => total + dados[chave].length, 0);
+      if (totalRegistros > 350) return alert('Este backup é grande demais para uma importação segura no plano Spark. Divida os dados em backups menores para evitar uma importação parcial. Nada foi alterado.');
+      const anterior = state;
+      state = normalizeState({ ...state, ...dados });
+      saveState().then(ok => { if (ok) alert('Backup importado com sucesso.'); else state = anterior; });
     } catch {
       alert('Arquivo JSON inválido.');
     }
   };
   reader.readAsText(file);
+  e.target.value = ''; // permite escolher o mesmo arquivo de novo
 }
 
 function renderPlans() {
@@ -46,7 +61,7 @@ function renderPlans() {
     </div>`;
   }).join('');
 }
-function savePlans() {
+async function savePlans() {
   const next = {}, feats = {};
   for (const key of Object.keys(PLANS)) {
     const v = Number($('plan_' + key).value);
@@ -63,7 +78,7 @@ function savePlans() {
   state.settings.planFeatures = feats;
   affected.forEach(s => { s.fee = next[s.plan]; });
   $('plApplyAll').checked = false;
-  saveState();
+  if (!(await saveState())) return;
   alert('Planos salvos.');
 }
 

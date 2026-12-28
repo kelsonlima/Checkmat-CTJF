@@ -3,20 +3,20 @@
 // No HTML, data-click="nome" (ou data-change, data-input, data-enter) indica qual ação executar.
 // data-arg="..." envia um valor para a ação.
 // As funções são chamadas pelo nome na hora do clique, para respeitar a proteção do administrador.
-// window.googleLogin e companhia vêm de js/firebase/auth-google.js
+// window.nuvem vem de js/firebase/nuvem.js
 const semGoogle = () => setAuthMsg('Login com Google indisponível. Abra o site com "npm run dev" e confira a internet.');
 const ACTIONS = {
   openCheckin: () => openCheckin(),
   closeFace: () => closeFace(),
   enrollFace: el => enrollFace(el.dataset.arg),
   removeFace: el => removeFace(el.dataset.arg),
-  syncRegBelts: () => syncBelts('regBelt', 'regBirth'),
+  syncRegBelts: () => onRegBirth(),
   syncStudentBelts: () => syncBelts('stBelt', 'stBirth'),
   addDegree: el => addDegree(el.dataset.arg),
   removeDegree: el => removeDegree(el.dataset.arg),
   changeBelt: el => changeBelt(el),
-  loginGoogle: () => (window.googleLogin || semGoogle)(),
-  linkGoogle: () => (window.googleLink || (() => alert('Login com Google indisponível.')))(),
+  loginGoogle: () => (window.nuvem ? window.nuvem.entrarGoogle() : semGoogle()),
+  linkGoogle: () => window.nuvem?.vincularGoogle(),
   authSubmit: () => authSubmit(),
   backToLanding: () => backToLanding(),
   clearPaymentFilters: () => clearPaymentFilters(),
@@ -30,6 +30,7 @@ const ACTIONS = {
   exportBackup: () => exportBackup(),
   exportRevenueCsv: () => exportRevenueCsv(),
   focusPassword: () => $('authPass').focus(),
+  forgotPassword: () => forgotPassword(),
   importBackup: (el, event) => importBackup(event),
   logout: () => logout(),
   maskCpfInput: el => maskCpfInput(el),
@@ -62,7 +63,6 @@ const ACTIONS = {
   switchTab: el => switchTab(el.dataset.arg),
   toggleEditAbout: () => toggleEditAbout(),
   updateRegPlanInfo: () => updateRegPlanInfo(),
-  uploadProfPhoto: (el, event) => uploadProfPhoto(event, Number(el.dataset.arg)),
 };
 
 function runAction(type, event) {

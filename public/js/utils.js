@@ -15,9 +15,20 @@ function ageOf(birth) {
   return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
 }
 // Sem data de nascimento, todas as faixas ficam disponíveis.
-const isKids = birth => ageOf(birth) !== null && ageOf(birth) <= KIDS_MAX_AGE;
+const isKids = birth => ageOf(birth) !== null && ageOf(birth) >= 4 && ageOf(birth) <= KIDS_MAX_AGE;
 const categoryOf = st => (isKids(st.birthDate) ? 'Kids' : 'Adulto');
-const beltsFor = birth => (!birth ? ALL_BELTS : (isKids(birth) ? KIDS_BELTS : BELTS));
+const beltsFor = birth => {
+  const age = ageOf(birth);
+  if (age === null) return ALL_BELTS;
+  if (age < 4) return ['Branca'];
+  if (age <= 6) return ['Branca', 'Cinza e branca', 'Cinza', 'Cinza e preta'];
+  if (age <= 9) return ['Branca', 'Cinza e branca', 'Cinza', 'Cinza e preta', 'Amarela e branca', 'Amarela', 'Amarela e preta'];
+  if (age <= 12) return ['Branca', 'Cinza e branca', 'Cinza', 'Cinza e preta', 'Amarela e branca', 'Amarela', 'Amarela e preta', 'Laranja e branca', 'Laranja', 'Laranja e preta'];
+  if (age <= 15) return KIDS_BELTS;
+  if (age <= 17) return ['Branca', 'Azul', 'Roxa'];
+  if (age === 18) return ['Branca', 'Azul', 'Roxa', 'Marrom'];
+  return BELTS;
+};
 const beltOptions = (birth, selected) => beltsFor(birth).map(b => `<option${b === selected ? ' selected' : ''}>${b}</option>`).join('');
 // Atualiza a lista de faixas de um formulário conforme a data de nascimento.
 function syncBelts(beltId, birthId, selected) {

@@ -45,19 +45,20 @@ function deleteProduct(id) {
   state.products = state.products.filter(p => p.id !== id);
   saveState();
 }
-function sellProduct() {
+async function sellProduct() {
   const p = state.products.find(x => x.id === $('slProduct').value);
   const qty = Math.floor(Number($('slQty').value) || 0);
   if (!p) return alert('Cadastre uma bebida primeiro.');
   if (qty < 1) return alert('Informe a quantidade.');
   if (qty > p.qty) return alert(`Estoque insuficiente: restam ${p.qty} unidade(s) de ${p.name}.`);
+  if (!window.nuvem?.podeGravar()) return alert('Sem conexão com a internet. A venda não foi registrada.');
   const method = $('slMethod').value;
-  p.qty -= qty;
-  const date = todayISO();
-  state.sales.unshift({ id: 'v_' + Date.now(), date, productId: p.id, name: p.name, qty, unitPrice: p.price, unitCost: p.cost, total: qty * p.price, method });
-  state.stockMoves.unshift({ id: 'm_' + Date.now(), date, productId: p.id, name: p.name, type: 'venda', qty, note: `${money(qty * p.price)} — ${method}` });
-  $('slQty').value = 1;
-  saveState();
+  try {
+    await window.nuvem.registrarVenda(p.id, qty, method);
+    $('slQty').value = 1;
+  } catch (e) {
+    alert(e.message || 'Não foi possível registrar a venda.');
+  }
 }
 function moveStock() {
   const p = state.products.find(x => x.id === $('msProduct').value);

@@ -45,9 +45,12 @@ function renderAttendance() {
 function renderTrainings() {
   fillSelect('trStudent', studentOptions(true));
   const sid = $('trStudent').value;
-  const month = $('trMonth').value;
+  const monthInput = $('trMonth');
+  const month = monthInput.value;
+  if (month && (month < '2027-01' || month > '2040-12')) monthInput.value = '';
+  const selectedMonth = monthInput.value;
   const list = state.attendance
-    .filter(a => (!sid || a.studentId === sid) && (!month || a.date.startsWith(month)))
+    .filter(a => (!sid || a.studentId === sid) && (!selectedMonth || a.date.startsWith(selectedMonth)))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const cards = [`<div class="kpi"><span class="muted">Treinos no período</span><strong>${list.length}</strong></div>`];

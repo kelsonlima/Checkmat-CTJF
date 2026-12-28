@@ -1,17 +1,82 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada pessoa só consegue consultar se o PRÓPRIO e-mail é de administrador.
-    // Administradores são cadastrados somente pelo console do Firebase.
+    function logado() { return request.auth != null; }
+    function admin() {
+      return logado() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    function matriculaValida(d, uid) {
+      return d.keys().hasOnly(['authUid', 'email', 'recoveryEmail', 'loginConta', 'name', 'login', 'cpf', 'birthDate', 'phone', 'modality', 'belt', 'plan',
+          'status', 'fee', 'dueDay', 'preferredMethod', 'photo', 'face', 'classes', 'degrees', 'paidUntilYm', 'registeredAt', 'history',
+          'consentAt', 'guardian'])
+        && d.authUid == uid
+        && d.status == 'Ativa' && d.classes == 0 && d.degrees == 0 && d.paidUntilYm == '' && d.face == null
+        && d.belt == 'Branca'
+        && d.name is string && d.name.size() <= 120
+        && d.cpf is string && d.cpf.matches('^[0-9]{11}$')
+        // Tipos e formatos: impede que alguém grave código no lugar de um número ou data.
+        && d.dueDay is int && d.dueDay >= 1 && d.dueDay <= 28
+        && d.login is string && d.login.matches('^[a-z0-9]{3,30}$')
+        && d.get('loginConta', d.login) == d.login
+        && (d.email == '' || d.email == request.auth.token.email)
+        && d.get('recoveryEmail', '') is string && d.get('recoveryEmail', '').size() <= 160
+        && (d.email == '' || d.get('recoveryEmail', '') == d.email)
+        && d.birthDate is string && d.birthDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.registeredAt is string && d.registeredAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.phone is string && d.phone.size() <= 30
+        && d.modality in ['Jiu-Jitsu', 'Muay Thai']
+        && d.plan in ['basico', 'gold', 'diamante']
+        && d.preferredMethod in ['Pix', 'Cartão', 'Dinheiro']
+        && d.belt in ['Branca', 'Cinza e branca', 'Cinza', 'Cinza e preta', 'Amarela e branca', 'Amarela', 'Amarela e preta',
+            'Laranja e branca', 'Laranja', 'Laranja e preta', 'Verde e branca', 'Verde', 'Verde e preta', 'Azul', 'Roxa', 'Marrom', 'Preta']
+        && d.get('consentAt', '') is string && d.get('consentAt', '').size() <= 10
+        && d.get('guardian', '') is string && d.get('guardian', '').size() <= 120
+        && d.photo is string && d.photo.size() <= 300000
+        && d.history is list && d.history.size() <= 1
+        && d.fee == get(/databases/$(database)/documents/publico/site).data.settings.plans[d.plan];
+    }
+
     match /admins/{email} {
-      allow get: if request.auth != null
-        && request.auth.token.email == email
-        && request.auth.token.email_verified == true;
+      allow get: if logado() && request.auth.token.email == email && request.auth.token.email_verified == true;
       allow list, write: if false;
     }
-    // Todo o resto fica fechado até os dados do site irem para o Firestore.
-    match /{document=**} {
-      allow read, write: if false;
+    match /loginAliases/{login} {
+      allow get: if true;
+      allow create: if admin() || (logado() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email);
+      // Um login existente só pode continuar apontando para o mesmo aluno.
+      // Isso impede que um cadastro substitua outro usando o mesmo login.
+      allow update: if admin() && resource.data.uid == request.resource.data.uid;
+      allow delete: if admin();
     }
+    // Texto, planos, WhatsApp e Pix aparecem na página inicial.
+    match /publico/site {
+      allow read: if true;
+      allow write: if admin();
+    }
+    // O aluno cria o próprio cadastro uma vez e depois só lê. Alterar é com o professor.
+    match /alunos/{id} {
+      allow read: if admin() || (logado() && resource.data.authUid == request.auth.uid);
+      allow create: if admin() || (logado() && id == request.auth.uid && matriculaValida(request.resource.data, request.auth.uid));
+      allow update: if admin()
+        && request.resource.data.get('fee', 0) is number
+        && request.resource.data.get('fee', 0) >= 0;
+      allow delete: if admin();
+    }
+    // Índice legado de CPF; novos cadastros podem repetir CPF.
+    match /cpfs/{cpf} {
+      allow create: if admin() || (logado() && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/alunos/$(request.auth.uid)).data.cpf == cpf);
+      allow read, update, delete: if admin();
+    }
+    match /attendance/{id} { allow read, write: if admin(); }
+    match /payments/{id} { allow read, write: if admin(); }
+    match /products/{id} { allow read, write: if admin(); }
+    match /sales/{id} { allow read, write: if admin(); }
+    match /stockMoves/{id} { allow read, write: if admin(); }
+    // Matrículas enviadas pela versão anterior: o professor importa e apaga.
+    match /matriculas/{id} { allow read, delete: if admin(); }
+    match /{document=**} { allow read, write: if false; }
   }
 }

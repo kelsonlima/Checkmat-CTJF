@@ -2,7 +2,7 @@
 
 /* ---------- matrícula (aluno novo) ---------- */
 let regPhotoData = '';
-let regExistingId = null;
+let salvandoMatricula = false;
 let regGoogle = null; // conta Google usada na matrícula, quando houver
 
 function resizeImage(file, max = 420) {
@@ -35,39 +35,34 @@ async function onRegPhoto(e) {
 }
 
 function openRegister(cpf, opts = {}) {
-  regExistingId = opts.existingId || null;
   regPhotoData = '';
   regGoogle = opts.google || null;
-  $('regPassBox').classList.toggle('hidden', !!regGoogle);
-  ['regName', 'regLogin', 'regBirth', 'regPhone', 'regPass', 'regPass2'].forEach(id => ($(id).value = ''));
+  $('regPassBox').classList.remove('hidden');
+  ['regName', 'regLogin', 'regEmail', 'regBirth', 'regPhone', 'regPass', 'regPass2', 'regGuardian'].forEach(id => ($(id).value = ''));
   $('regConsent').checked = false;
+  $('regGuardianBox').classList.add('hidden');
   $('regPhoto').value = '';
   $('regPhotoPreview').classList.add('hidden');
   $('regMsg').textContent = '';
   $('regCpf').value = cpf ? formatCpf(cpf) : '';
   $('regModality').value = 'Jiu-Jitsu';
+  $('regEmail').value = regGoogle?.email || '';
+  $('regEmail').readOnly = false;
+  $('regEmail').title = regGoogle ? 'E-mail preenchido pela conta Google; você pode editar o e-mail de recuperação.' : '';
   $('regDueDay').value = 10;
   $('regMethod').value = 'Pix';
   $('regPlan').innerHTML = Object.entries(PLANS).map(([k, p]) => `<option value="${k}">${p.label} — ${money(state.settings.plans[k])}</option>`).join('');
   updateRegPlanInfo();
   $('regNote').textContent = opts.note || 'Preencha seus dados para fazer parte da equipe.';
-  if (regExistingId) {
-    const st = state.students.find(s => s.id === regExistingId);
-    if (st) {
-      $('regName').value = st.name;
-      $('regLogin').value = st.login || loginFromName(st.name);
-      $('regBirth').value = st.birthDate || '';
-      $('regPhone').value = st.phone || '';
-      $('regModality').value = st.modality || 'Jiu-Jitsu';
-      $('regCpf').value = formatCpf(st.cpf);
-    }
-  }
   if (regGoogle) $('regName').value = regGoogle.name;
   syncBelts('regBelt', 'regBirth', 'Branca');
-  $('regCpf').readOnly = !!regExistingId;
-  $('regPlanBox').classList.toggle('hidden', !!regExistingId);
   $('regModal').classList.remove('hidden');
   $('regModal').scrollTop = 0;
+}
+const isMinor = birth => ageOf(birth) !== null && ageOf(birth) < 18;
+function onRegBirth() {
+  syncBelts('regBelt', 'regBirth');
+  $('regGuardianBox').classList.toggle('hidden', !isMinor($('regBirth').value));
 }
 function updateRegPlanInfo() {
   const key = $('regPlan').value;
@@ -79,48 +74,47 @@ async function saveRegistration() {
   const msg = t => { $('regMsg').textContent = t; };
   const name = $('regName').value.trim();
   const cpf = onlyDigits($('regCpf').value);
+  const recoveryEmail = $('regEmail').value.trim().toLowerCase();
   const birthDate = $('regBirth').value;
   const phone = $('regPhone').value.trim();
   const login = normalizeLogin($('regLogin').value);
   const modality = $('regModality').value;
   const pass = $('regPass').value;
   if (name.split(/\s+/).length < 2) return msg('Informe seu nome completo.');
+  if (!regGoogle && !/^\S+@\S+\.\S+$/.test(recoveryEmail)) return msg('Informe um e-mail válido para recuperar a senha.');
   if (!loginValid($('regLogin').value)) return msg('Use de 3 a 30 letras ou números no login.');
   if (!cpfValid(cpf)) return msg('CPF inválido. Confira os números.');
   if (!birthDate || birthDate > todayISO()) return msg('Informe uma data de nascimento válida.');
   if (onlyDigits(phone).length < 10) return msg('Informe um telefone com DDD.');
+  const guardian = isMinor(birthDate) ? $('regGuardian').value.trim() : '';
+  if (isMinor(birthDate) && guardian.split(/\s+/).length < 2) return msg('Informe o nome completo do responsável.');
   if (!regGoogle && pass.length < 6) return msg('A senha precisa ter pelo menos 6 caracteres.');
-  if (!regGoogle && pass !== $('regPass2').value) return msg('As senhas não conferem.');
+  if (pass && pass !== $('regPass2').value) return msg('As senhas não conferem.');
   if (!$('regConsent').checked) return msg('É preciso autorizar o uso dos dados para concluir a matrícula.');
 
-  let st = state.students.find(s => s.cpf === cpf);
-  if (st && st.passHash) return msg('Este CPF já tem cadastro. Entre com seu login e senha e depois vincule sua conta Google.');
-  if (st && st.googleUid) return msg('Este CPF já tem cadastro. Entre com o Google.');
-  if (st && st.id !== regExistingId) return msg('Este CPF já está vinculado a um aluno. Feche esta tela e tente entrar.');
-  if (state.students.some(s => s.login === login && s.id !== st?.id)) return msg('Este login já está em uso. Escolha outro.');
-
-  const passSalt = regGoogle ? '' : randomHex(16);
-  const passHash = regGoogle ? '' : await hashPass(pass, passSalt);
-  if (st) {
-    Object.assign(st, { name, login, birthDate, phone, modality, passSalt, passHash });
-    if (regPhotoData) st.photo = regPhotoData;
-  } else {
-    const plan = $('regPlan').value;
-    const belt = $('regBelt').value;
-    st = {
-      id: 's_' + Date.now(), name, login, cpf, birthDate, phone, modality, belt, status: 'Ativa', plan,
-      fee: state.settings.plans[plan] ?? 0,
-      dueDay: Math.min(28, Math.max(1, Number($('regDueDay').value) || 10)),
-      preferredMethod: $('regMethod').value, photo: regPhotoData,
-      passSalt, passHash, classes: 0, degrees: 0, paidUntilYm: '', registeredAt: todayISO(),
-      history: [`${belt} (cadastro)`]
-    };
-    state.students.push(st);
+  if (!window.nuvem) return msg('Sem conexão com o servidor. Confira a internet.');
+  if (salvandoMatricula) return;
+  const plan = $('regPlan').value;
+  const dados = {
+    name, login, email: regGoogle ? regGoogle.email : recoveryEmail, recoveryEmail: regGoogle ? regGoogle.email : recoveryEmail, cpf, birthDate, phone, modality, belt: 'Branca', plan, status: 'Ativa',
+    fee: state.settings.plans[plan] ?? 0,
+    dueDay: Math.min(28, Math.max(1, Math.floor(Number($('regDueDay').value)) || 10)),
+    consentAt: todayISO(), guardian,
+    preferredMethod: $('regMethod').value, photo: regPhotoData,
+    face: null, classes: 0, degrees: 0, paidUntilYm: '', registeredAt: todayISO(),
+    history: ['Branca (cadastro)']
+  };
+  salvandoMatricula = true;
+  msg('Enviando…');
+  try {
+    const id = await window.nuvem.matricular(dados, pass);
+    closeRegister();
+    showStudentScreen(id, true);
+  } catch (e) {
+    msg(e.message);
+  } finally {
+    salvandoMatricula = false;
   }
-  if (regGoogle) Object.assign(st, { googleUid: regGoogle.uid, email: regGoogle.email });
-  saveState();
-  closeRegister();
-  showStudentScreen(st.id, true);
 }
 
 /* ---------- tela do aluno cadastrado ---------- */
@@ -133,7 +127,7 @@ function showStudentScreen(id, justRegistered) {
   $('studentModal').scrollTop = 0;
 }
 function studentLogout() {
-  window.googleSignOut?.();
+  window.nuvem?.sair();
   currentStudentId = null;
   $('studentScreen').innerHTML = '';
   $('studentModal').classList.add('hidden');
@@ -184,7 +178,7 @@ function renderStudentScreen(justRegistered) {
     <div class="pay-note">${payNote}</div>
     <div class="u-justify-between row">
       <button class="btn-wa" data-click="studentWhatsApp">Falar com o professor</button>
-      ${st.googleUid ? '' : '<button data-click="linkGoogle">Vincular conta Google</button>'}
+      ${window.nuvem?.temGoogle() ? '' : '<button data-click="linkGoogle">Vincular conta Google</button>'}
       <button data-click="studentLogout">Sair</button>
     </div>`;
 }

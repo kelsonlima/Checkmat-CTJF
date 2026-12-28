@@ -28,7 +28,7 @@
         <img class="brand-wordmark" src="assets/img/checkmat-wordmark.png" alt="Checkmat CTJF" />
       </a>
       <nav class="top-nav" aria-label="Seções do site">
-        <a href="#inicio">Início</a>
+        <a class="active" href="#inicio">Início</a>
         <a href="#contato">Unidades</a>
         <a href="#plans">Planos</a>
         <a href="#matricula">Matrícula</a>
@@ -38,31 +38,15 @@
       </div>
     </header>
 
-    <!-- APRESENTAÇÃO: foto à esquerda, texto ao lado, login à direita -->
+    <!-- APRESENTAÇÃO: emblemas à esquerda, texto ao lado, login à direita -->
     <section class="hero-section" id="inicio">
       <div class="hero">
-        <div class="profs">
-          <div class="prof-card">
-            <img id="profImg0" class="prof-photo" src="assets/img/professor.webp" alt="Foto do Prof. Jardson, Checkmat CTJF" />
-            <h3 id="profName0" class="prof-name">Prof. Jardson</h3>
-            <span class="tag">Professor Responsável</span>
-            <div class="u-mt-10 admin-only">
-              <label class="btn-small btn-primary pick-btn">
-                Trocar foto
-                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="0" />
-              </label>
-            </div>
+        <div class="emblems">
+          <div class="emblem-card emblem-card-dark">
+            <img class="emblem-photo" src="assets/img/escola-de-lutas-emblema.png" alt="Emblema da Escola de Lutas" />
           </div>
-          <div class="prof-card">
-            <img id="profImg1" class="prof-photo" src="assets/img/professor-esau.webp" alt="Foto do Prof. Esau, Checkmat CTJF" />
-            <h3 id="profName1" class="prof-name">Prof. Esau</h3>
-            <span class="tag">Professor Responsável</span>
-            <div class="u-mt-10 admin-only">
-              <label class="btn-small btn-primary pick-btn">
-                Trocar foto
-                <input type="file" accept="image/*" class="hidden" data-change="uploadProfPhoto" data-arg="1" />
-              </label>
-            </div>
+          <div class="emblem-card emblem-card-light">
+            <img class="emblem-photo rio-tinto-logo" src="assets/img/checkmat-rio-tinto.png" alt="Logotipo Checkmat Rio Tinto" />
           </div>
         </div>
 
@@ -94,16 +78,15 @@
           <span class="tag">Área do Aluno</span>
           <h2>Entrar</h2>
           <p class="u-text-14 u-mt-0 muted">Entre com sua conta Google, ou com login e senha. Se ainda não tem cadastro, você faz a matrícula.</p>
-          <button class="u-full btn-wa" data-click="openCheckin">Check-in por reconhecimento facial</button>
-          <hr class="sep" />
           <button class="u-full google-btn" data-click="loginGoogle">Entrar com Google</button>
           <p class="u-text-13 muted auth-or">ou use login e senha</p>
           <div class="form-grid">
             <label class="field"><span>Login</span><input id="authLogin" placeholder="Digite aqui seu login" autocomplete="username" data-enter="focusPassword" /></label>
             <label class="field"><span>Senha</span><input id="authPass" type="password" placeholder="Digite aqui sua senha" autocomplete="current-password" data-enter="authSubmit" /></label>
           </div>
-          <button class="u-full u-mt-14 btn-wa" data-click="openRegister">Me cadastrar</button>
-          <button class="u-full u-mt-14 btn-primary" data-click="authSubmit">Entrar</button>
+          <button class="u-full u-mt-14 btn-primary" data-click="openRegister">Me cadastrar</button>
+          <button class="u-full u-mt-14 btn-outline" data-click="authSubmit">Entrar</button>
+      <button class="u-full u-mt-8 btn-link" data-click="forgotPassword">Esqueci minha senha</button>
           <p id="authMsg" class="form-msg"></p>
         </aside>
       </div>
@@ -190,11 +173,12 @@
 
       <h3 class="reg-title">Dados pessoais</h3>
       <div class="cols-2">
-        <label class="field"><span>Nome completo *</span><input id="regName" autocomplete="name" /></label>
+        <label class="field"><span>Nome completo *</span><input id="regName" autocomplete="name" maxlength="120" /></label>
         <label class="field"><span>Login *</span><input id="regLogin" placeholder="Digite aqui seu login" autocomplete="username" /></label>
+        <label class="field"><span>E-mail para recuperar a senha *</span><input id="regEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" /></label>
         <label class="field"><span>CPF *</span><input id="regCpf" inputmode="numeric" placeholder="000.000.000-00" data-input="maskCpfInput" /></label>
         <label class="field"><span>Data de nascimento *</span><input id="regBirth" type="date" data-change="syncRegBelts" /></label>
-        <label class="field"><span>Telefone / WhatsApp *</span><input id="regPhone" inputmode="tel" placeholder="(83) 99999-9999" /></label>
+        <label class="field"><span>Telefone / WhatsApp *</span><input id="regPhone" inputmode="tel" maxlength="30" placeholder="(83) 99999-9999" /></label>
         <label class="field"><span>Modalidade *</span>
           <select id="regModality">
             <option value="Jiu-Jitsu">Jiu-Jitsu</option>
@@ -225,16 +209,29 @@
           </label>
         </div>
         <p id="regPlanInfo" class="u-text-13 u-mb-4 muted"></p>
-        <p class="u-text-13 u-mt-4 muted">O pagamento é confirmado pelo professor. Faixa e plano podem ser ajustados pela academia.</p>
+        <p class="u-text-13 u-mt-4 muted">O pagamento é confirmado pelo professor. A matrícula começa com faixa Branca; a academia ajusta a faixa conforme a idade e a avaliação.</p>
       </div>
 
       <div id="regPassBox">
       <h3 class="reg-title">Crie sua senha de acesso</h3>
+      <p id="regPassNote" class="u-text-13 muted">Use pelo menos 6 caracteres. Se você entrou pelo Google, a senha será vinculada à mesma conta.</p>
       <div class="cols-2">
         <label class="field"><span>Senha (mín. 6 caracteres) *</span><input id="regPass" type="password" autocomplete="new-password" /></label>
         <label class="field"><span>Repita a senha *</span><input id="regPass2" type="password" autocomplete="new-password" /></label>
       </div>
       </div>
+      <div id="regGuardianBox" class="hidden">
+        <h3 class="reg-title">Aluno menor de 18 anos</h3>
+        <label class="field"><span>Nome completo do responsável *</span><input id="regGuardian" maxlength="120" /></label>
+        <p class="u-text-13 muted">O responsável deve ler o aviso abaixo e marcar a autorização.</p>
+      </div>
+      <details class="privacy u-text-13 muted">
+        <summary>Aviso de privacidade</summary>
+        <p><strong>O que guardamos:</strong> nome, CPF, data de nascimento, telefone, foto, e-mail (se entrar com Google), faixa, presenças e pagamentos. Se você autorizar o check-in facial na academia, guardamos também um código numérico do rosto, sem a imagem.</p>
+        <p><strong>Para quê:</strong> matrícula, frequência, graduação e mensalidades.</p>
+        <p><strong>Onde e quem vê:</strong> no Google Firebase. Você vê o seu cadastro; o professor e os administradores veem todos.</p>
+        <p><strong>Seus direitos:</strong> pedir ao professor, pelo WhatsApp do site, para consultar, corrigir ou apagar seus dados e o código do rosto.</p>
+      </details>
       <label class="consent"><input id="regConsent" type="checkbox" /> <span>Autorizo a Checkmat CTJF a usar meus dados (inclusive CPF e foto) para a gestão da minha matrícula.</span></label>
 
       <p id="regMsg" class="form-msg"></p>
@@ -275,6 +272,7 @@
       <button class="nav-btn" data-tab="settings" data-click="switchTab" data-arg="settings">Configurações</button>
       <button class="nav-btn" data-tab="backup" data-click="switchTab" data-arg="backup">Segurança e Backup</button>
       <div class="side-footer">
+        <button class="btn-primary" data-click="openCheckin">Check-in facial</button>
         <button data-click="backToLanding">Ver Landing Page</button>
         <button class="btn-danger" data-click="logout">Sair</button>
       </div>
@@ -381,7 +379,7 @@
         <p class="muted">Consulte os treinos de cada aluno por mês e acompanhe a evolução rumo às 70 aulas.</p>
         <div class="cols-2">
           <label class="field"><span>Aluno</span><select id="trStudent" data-change="renderTrainings"></select></label>
-          <label class="field"><span>Mês (deixe vazio para ver tudo)</span><input id="trMonth" type="month" data-change="renderTrainings" /></label>
+          <label class="field"><span>Mês e ano (2027 a 2040)</span><input id="trMonth" type="month" min="2027-01" max="2040-12" data-change="renderTrainings" /></label>
         </div>
         <div id="trSummary" class="mini-kpis"></div>
         <div class="table-wrap">
@@ -597,21 +595,21 @@
     </main>
   </section>
 
-  <script src="js/config.js" defer></script>
-  <script src="js/utils.js" defer></script>
-  <script src="js/estado.js" defer></script>
-  <script src="js/site.js" defer></script>
-  <script src="js/login.js" defer></script>
-  <script src="js/matricula.js" defer></script>
-  <script src="js/alunos.js" defer></script>
-  <script src="js/frequencia.js" defer></script>
-  <script src="js/financeiro.js" defer></script>
-  <script src="js/estoque.js" defer></script>
-  <script src="js/alertas.js" defer></script>
-  <script src="js/configuracoes.js" defer></script>
-  <script src="js/facial.js" defer></script>
-  <script src="js/eventos.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script type="module" src="js/firebase/auth-google.js"></script>
+  <script src="js/config.js?v=20261228-4" defer></script>
+  <script src="js/utils.js?v=20261228-4" defer></script>
+  <script src="js/estado.js?v=20261228-4" defer></script>
+  <script src="js/site.js?v=20261228-4" defer></script>
+  <script src="js/login.js?v=20261228-4" defer></script>
+  <script src="js/matricula.js?v=20261228-4" defer></script>
+  <script src="js/alunos.js?v=20261228-4" defer></script>
+  <script src="js/frequencia.js?v=20261228-4" defer></script>
+  <script src="js/financeiro.js?v=20261228-4" defer></script>
+  <script src="js/estoque.js?v=20261228-4" defer></script>
+  <script src="js/alertas.js?v=20261228-4" defer></script>
+  <script src="js/configuracoes.js?v=20261228-4" defer></script>
+  <script src="js/facial.js?v=20261228-4" defer></script>
+  <script src="js/eventos.js?v=20261228-4" defer></script>
+  <script src="js/main.js?v=20261228-4" defer></script>
+  <script type="module" src="js/firebase/nuvem.js?v=20261228-4"></script>
 </body>
 </html>

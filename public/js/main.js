@@ -7,7 +7,33 @@ function clearPanel() {
   ['cfgWhatsapp', 'cfgPix'].forEach(id => ($(id).value = ''));
 }
 
-function renderAll() {
+function captureInputState() {
+  const fields = {};
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.id || el.type === 'file') return;
+    fields[el.id] = { value: el.value, checked: el.checked };
+  });
+  const active = document.activeElement;
+  return { fields, activeId: active?.id || '', start: active?.selectionStart, end: active?.selectionEnd };
+}
+
+function restoreInputState(snapshot) {
+  if (!snapshot) return;
+  Object.entries(snapshot.fields).forEach(([id, data]) => {
+    const el = $(id);
+    if (!el || el.type === 'file') return;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = data.checked;
+    else el.value = data.value;
+  });
+  const active = $(snapshot.activeId);
+  if (active) {
+    active.focus({ preventScroll: true });
+    if (typeof snapshot.start === 'number' && typeof active.setSelectionRange === 'function') active.setSelectionRange(snapshot.start, snapshot.end);
+  }
+}
+
+function renderAll({ preserveInput = false } = {}) {
+  const inputState = preserveInput ? captureInputState() : null;
   renderLanding();
   if (currentStudentId) renderStudentScreen(false);
   if (!isAdmin) { clearPanel(); return; } // dados do painel nunca ficam na tela sem login
@@ -25,10 +51,11 @@ function renderAll() {
   fillPlanSelects();
   renderPlans();
   renderSettings();
+  restoreInputState(inputState);
 }
 
 // Qualquer função do painel só executa com o administrador logado
-['uploadProfPhoto', 'toggleEditAbout', 'saveAbout', 'saveStudent', 'editStudent', 'deleteStudent', 'enrollFace', 'removeFace', 'addDegree', 'removeDegree', 'changeBelt',
+['toggleEditAbout', 'saveAbout', 'saveStudent', 'editStudent', 'deleteStudent', 'enrollFace', 'removeFace', 'addDegree', 'removeDegree', 'changeBelt',
  'registerAttendance', 'removeAttendance', 'payFee', 'cobrarAluno', 'parabenizar', 'exportRevenueCsv',
  'saveProduct', 'editProduct', 'deleteProduct', 'sellProduct', 'moveStock', 'saveSettings', 'savePlans',
   'exportBackup', 'importBackup', 'resetAccess'].forEach(name => {

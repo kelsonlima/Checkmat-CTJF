@@ -1,17 +1,6 @@
 /* ===== Página inicial ===== */
 
 /* ---------- landing / login ---------- */
-async function uploadProfPhoto(e, index) {
-  const file = e.target.files?.[0];
-  if (!file || !state.profs[index]) return;
-  try {
-    state.profs[index].photo = await resizeImage(file, 900);
-    saveState();
-  } catch {
-    alert('Não foi possível ler essa imagem. Tente outra foto.');
-  }
-  e.target.value = '';
-}
 function toggleEditAbout() {
   $('aboutInput').value = state.about;
   $('aboutEditor').classList.toggle('hidden');
@@ -49,12 +38,6 @@ function renderLanding() {
   $('footerWa').textContent = state.settings.whatsapp || '';
   $('footerYear').textContent = new Date().getFullYear();
   $('aboutText').textContent = state.about;
-  const defaultPhotos = ['assets/img/professor.webp', 'assets/img/professor-esau.webp'];
-  state.profs.forEach((p, i) => {
-    $('profImg' + i).src = p.photo || defaultPhotos[i];
-    $('profName' + i).textContent = p.name;
-  });
-
   const prices = state.settings.plans;
   $('plansGrid').innerHTML = Object.entries(PLANS).map(([key, pl]) => {
     const feats = state.settings.planFeatures[key] || [];

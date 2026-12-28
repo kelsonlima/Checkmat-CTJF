@@ -39,26 +39,6 @@ function cpfValid(v) {
   return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
 }
 
-const randomHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
-async function hashPass(pass, salt) {
-  const data = new TextEncoder().encode(pass);
-  if (crypto?.subtle) {
-    const key = await crypto.subtle.importKey('raw', data, 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256);
-    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  let h = 5381; // alternativa fraca para navegadores sem Web Crypto
-  for (const b of new TextEncoder().encode(salt + pass)) h = ((h << 5) + h + b) >>> 0;
-  return 'weak' + h.toString(16);
-}
-
-let failCount = 0, lockUntil = 0;
-function authFail(msg) {
-  failCount++;
-  if (failCount >= 5) { lockUntil = Date.now() + 30000; failCount = 0; }
-  $('authMsg').textContent = msg;
-  $('authPass').value = '';
-}
 function setAuthMsg(msg, ok) {
   $('authMsg').textContent = msg;
   $('authMsg').classList.toggle('ok', !!ok);
@@ -81,36 +61,38 @@ function enterApp() {
 
 async function authSubmit() {
   setAuthMsg('');
-  if (Date.now() < lockUntil) return setAuthMsg(`Muitas tentativas. Aguarde ${Math.ceil((lockUntil - Date.now()) / 1000)}s.`);
   const login = normalizeLogin($('authLogin').value);
   const pass = $('authPass').value;
   if (!login) return setAuthMsg('Informe seu login.');
   if (!loginValid($('authLogin').value)) return setAuthMsg('Use de 3 a 30 letras ou números no login.');
-
-  const st = state.students.find(s => s.login === login);
-  if (!st) return setAuthMsg('Login ou senha inválidos.');
-  if (!st.passHash && st.googleUid) return setAuthMsg('Este cadastro usa o Google. Clique em "Entrar com Google".');
-  if (!st.passHash) {
-    return openRegister('', { existingId: st.id, note: `Olá, ${firstName(st.name)}! Complete seu cadastro e crie sua senha de acesso.` });
-  }
   if (!pass) return setAuthMsg('Informe sua senha.');
-  const hash = await hashPass(pass, st.passSalt);
-  if (hash !== st.passHash) return authFail('Login ou senha inválidos.');
-  failCount = 0;
-  $('authLogin').value = ''; $('authPass').value = '';
-  showStudentScreen(st.id, false);
+  if (!window.nuvem) return setAuthMsg('Sem conexão com o servidor. Confira a internet.');
+  $('authPass').value = '';
+  await window.nuvem.entrarSenha(login, pass);
+}
+
+async function forgotPassword() {
+  const login = normalizeLogin($('authLogin').value);
+  if (!login || !loginValid(login)) return setAuthMsg('Digite seu login acima e clique novamente para pedir a redefinição.');
+  const email = await window.nuvem?.emailDoLogin(login).catch(() => '');
+  if (email && !email.endsWith('@checkmat-ctjf.firebaseapp.com')) {
+    try {
+      await window.nuvem.enviarResetSenha(email);
+      return setAuthMsg('Enviamos um link de redefinição para o seu e-mail.', true);
+    } catch (e) {
+      console.warn('Recuperação por e-mail indisponível:', e);
+    }
+  }
+  const phone = state.settings.whatsapp;
+  if (!phone) return setAuthMsg('Peça ao professor a redefinição da sua senha.');
+  const url = waLink(phone, `Olá, professor! Esqueci a senha do login ${login} e preciso redefinir meu acesso à Checkmat CTJF.`);
+  setAuthMsg('Abrindo o WhatsApp do professor para solicitar uma nova senha.', true);
+  window.open(url, '_blank', 'noopener');
 }
 
 function logout() {
   closeFace();
-  window.googleSignOut?.();
-  isAdmin = false;
-  $('landing').classList.remove('is-admin');
-  $('aboutEditor').classList.add('hidden');
-  $('authLogin').value = ''; $('authPass').value = '';
-  $('app').classList.add('hidden');
-  renderAll();
-  $('landing').classList.remove('hidden');
+  window.nuvem?.sair(); // sai da conta e recarrega, limpando os dados da memória
 }
 function backToLanding() { logout(); }
 

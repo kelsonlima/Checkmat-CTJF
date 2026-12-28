@@ -4,6 +4,9 @@
 const isCovered = st => !!st.paidUntilYm && st.paidUntilYm >= currentYm();
 function isOverdue(st) {
   if (st.status === 'Cancelada' || isCovered(st)) return false;
+  // quem se matriculou neste mês, depois do dia de vencimento, ainda não está atrasado
+  const desde = String(st.registeredAt || '');
+  if (desde.slice(0, 7) === currentYm() && Number(desde.slice(8, 10)) >= st.dueDay) return false;
   return Number(todayISO().slice(8, 10)) > st.dueDay;
 }
 function isDueSoon(st) {
@@ -12,9 +15,11 @@ function isDueSoon(st) {
   return diff >= 0 && diff <= 7;
 }
 
-function payFee(id) {
+async function payFee(id) {
   const st = state.students.find(s => s.id === id);
   if (!st) return;
+  if (!window.nuvem?.podeGravar()) return alert('Sem conexão com a internet. O pagamento não foi registrado.');
+  if (!(Number(st.fee) >= 0)) return alert('A mensalidade deste aluno está inválida. Corrija o cadastro antes de receber.');
   const method = $('pm_' + id)?.value || 'Pix';
   const cur = currentYm();
   const months = PLANS[st.plan]?.months || 1;
@@ -30,7 +35,7 @@ function payFee(id) {
     id: 'p_' + Date.now(), date: todayISO(), studentId: id,
     amount: st.fee, method, plan: st.plan, months, coveredUntil
   });
-  saveState();
+  if (!(await saveState())) alert('O pagamento não foi confirmado pelo servidor. Tente novamente com conexão estável.');
 }
 
 function cobrarAluno(id) {

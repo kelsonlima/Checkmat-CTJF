@@ -10,7 +10,4 @@ export const firebaseConfig = {
   measurementId: 'G-P0YGRRJ45T'
 };
 
-// ADMINISTRADOR: coloque entre as aspas o e-mail Google que abre o painel.
-// Exemplo: export const adminEmails = ['professor@gmail.com'];
-export const adminEmails = ['jardsonnego@hotmail.com', 'kelsonlimarx@gmail.com'];
-
+// Administradores: coleção "admins" no Firestore (ver LEIA-ME.txt).

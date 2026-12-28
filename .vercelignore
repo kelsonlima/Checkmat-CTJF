@@ -1,0 +1,6 @@
+firestore.rules
+servidor.js
+LEIA-ME.txt
+*.bat
+*.command
+*backup*.json

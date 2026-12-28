@@ -20,14 +20,17 @@ function resetStudentForm() {
 }
 function saveStudent() {
   const id = $('stEditId').value;
+  const existing = id ? state.students.find(s => s.id === id) : null;
   const name = $('stName').value.trim();
   if (!name) return alert('Informe o nome do aluno.');
   const login = normalizeLogin($('stLogin').value);
   if (!loginValid($('stLogin').value)) return alert('Use de 3 a 30 letras ou números no login.');
   const cpf = onlyDigits($('stCpf').value);
   if (cpf && !cpfValid(cpf)) return alert('CPF inválido.');
-  if (cpf && state.students.some(s => s.cpf === cpf && s.id !== id)) return alert('Já existe um aluno com este CPF.');
-  if (state.students.some(s => s.login === login && s.id !== id)) return alert('Já existe um aluno com este login.');
+  const loginChanged = !existing || existing.login !== login;
+  if (loginChanged && state.students.some(s => s.login === login && s.id !== id)) return alert('Já existe um aluno com este login.');
+  const fee = Number($('stFee').value);
+  if (!Number.isFinite(fee) || fee < 0) return alert('A mensalidade não pode ser negativa.');
   const payload = {
     name,
     login,
@@ -38,17 +41,18 @@ function saveStudent() {
     belt: $('stBelt').value,
     status: $('stStatus').value,
     plan: $('stPlan').value,
-    fee: Number($('stFee').value) || 0,
+    fee,
     dueDay: Math.min(28, Math.max(1, Number($('stDueDay').value) || 10))
   };
   if (id) {
     const st = state.students.find(s => s.id === id);
+    if (st?.loginConta && st.loginConta !== login) return alert('O login deste aluno já tem senha criada e não pode mudar.');
     if (st) {
       if (st.belt !== payload.belt) { st.history.push(`${st.belt} → ${payload.belt}`); st.degrees = 0; }
       Object.assign(st, payload);
     }
   } else {
-    state.students.push({ id: 's_' + Date.now(), ...payload, classes: 0, degrees: 0, paidUntilYm: '', history: [`${payload.belt} (cadastro)`] });
+    state.students.push({ id: 's_' + Date.now(), ...payload, classes: 0, degrees: 0, paidUntilYm: '', registeredAt: todayISO(), history: [`${payload.belt} (cadastro)`] });
   }
   resetStudentForm();
   saveState();
@@ -70,19 +74,58 @@ function editStudent(id) {
   $('stDueDay').value = st.dueDay;
   switchTab('students');
 }
-function deleteStudent(id) {
-  if (!confirm('Excluir este aluno?')) return;
-  state.students = state.students.filter(s => s.id !== id);
-  saveState();
+async function deleteStudent(id) {
+  const st = state.students.find(s => s.id === id);
+  if (!st || !confirm('Excluir este aluno e encerrar a conta de acesso?')) return;
+  try {
+    if (st.authUid) await window.nuvem?.encerrarAcesso(st.authUid);
+    state.students = state.students.filter(s => s.id !== id);
+    await saveState();
+  } catch (e) {
+    alert(e.message || 'Não foi possível encerrar a conta de acesso. O aluno não foi excluído.');
+  }
 }
-function resetAccess(id) {
+async function resetAccess(id) {
   const st = state.students.find(s => s.id === id);
   if (!st) return;
-  if (!st.login) return alert('Cadastre o login do aluno antes de liberar o acesso.');
-  if (!confirm(`Redefinir a senha de ${st.name}? A conta Google também é desvinculada. No próximo acesso ele cria uma nova senha usando o login.`)) return;
-  st.passHash = ''; st.passSalt = '';
-  st.googleUid = ''; st.email = '';
-  saveState();
+  if (!loginValid(st.login)) return alert('Cadastre o login do aluno antes de liberar o acesso.');
+  if (st.authUid) {
+    if (!confirm(`Enviar um link de redefinição para ${st.name}?`)) return;
+    try {
+      const email = st.recoveryEmail || st.email;
+      if (!email || email.endsWith('@checkmat-ctjf.firebaseapp.com')) {
+        return alert('Este aluno não tem e-mail de recuperação cadastrado. Use Authentication > Users no Firebase para redefinir manualmente.');
+      }
+      await window.nuvem.enviarResetSenha(email);
+      return alert(`Link de redefinição enviado para ${email}.`);
+    } catch (e) {
+      return alert(e?.code === 'auth/user-not-found' ? 'Não existe uma conta de autenticação para este e-mail.' : (e.message || 'Não foi possível enviar o link de redefinição.'));
+    }
+  }
+  if (st.authUid && !confirm(`Enviar um link de redefinição para ${st.name}?`)) return;
+  const senha = prompt(`Senha provisória para ${st.name} (login: ${st.login}), mínimo 6 caracteres:`);
+  if (senha === null) return;
+  if (senha.length < 6) return alert('A senha precisa ter pelo menos 6 caracteres.');
+  try {
+    if (st.authUid) {
+      const email = st.recoveryEmail || st.email;
+      if (!email || email.endsWith('@checkmat-ctjf.firebaseapp.com')) {
+        return alert('Este aluno não tem e-mail de recuperação cadastrado. Use Authentication > Users no Firebase para redefinir manualmente.');
+      }
+      await window.nuvem.enviarResetSenha(email);
+      return alert(`Link de redefinição enviado para ${email}.`);
+    }
+    const uid = await window.nuvem.criarAcesso(st.login, senha);
+    const atual = state.students.find(s => s.id === id);
+    Object.assign(atual, { authUid: uid, loginConta: atual.login });
+    saveState();
+    alert('Acesso criado.');
+  } catch (e) {
+    const code = String(e?.code || '').toLowerCase();
+    const text = String(e?.message || '').toLowerCase();
+    alert(code === 'auth/user-not-found' ? 'Não existe uma conta de autenticação para este e-mail.'
+      : (e.message || 'Não foi possível enviar o link de redefinição.'));
+  }
 }
 // O professor dá o grau quando quiser, sem esperar as 70 aulas.
 function addDegree(id) {
@@ -134,7 +177,7 @@ function renderStudents() {
   $('studentsBody').innerHTML = state.students.map(s => {
     const badgeCls = s.status === 'Ativa' ? 'b-ok' : s.status === 'Pausada' ? 'b-warn' : 'b-danger';
     return `<tr>
-      <td>${String(s.photo || '').startsWith('data:image/') ? `<img class="thumb" src="${esc(s.photo)}" alt="" />` : ''}<strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.login || '')}${s.phone ? ' • ' + esc(s.phone) : ''}${s.cpf ? ' • CPF ' + maskCpf(s.cpf) : ''}</span></td>
+      <td>${String(s.photo || '').startsWith('data:image/') ? `<img class="thumb" src="${esc(s.photo)}" alt="" />` : ''}<strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.login || '')}${s.phone ? ' • ' + esc(s.phone) : ''}${s.cpf ? ' • CPF ' + maskCpf(s.cpf) : ''}${s.guardian ? ' • Resp.: ' + esc(s.guardian) : ''}</span></td>
       <td>${esc(s.modality || 'Jiu-Jitsu')}</td>
       <td>${esc(s.belt)}<br><span class="muted">${categoryOf(s)}</span></td>
       <td><span class="badge ${badgeCls}">${esc(s.status)}</span></td>
@@ -142,7 +185,7 @@ function renderStudents() {
       <td>${planLabel(s.plan)} — ${money(s.fee)}<br><span class="muted">dia ${s.dueDay}${s.paidUntilYm ? ' • pago até ' + fmtYm(s.paidUntilYm) : ''}</span></td>
       <td class="actions">
         <button data-click="editStudent" data-arg="${s.id}">Editar</button>
-        ${s.cpf ? `<button data-click="resetAccess" data-arg="${s.id}">Redefinir senha</button>` : ''}
+        <button data-click="resetAccess" data-arg="${s.id}">${s.authUid ? 'Redefinir senha' : 'Definir senha'}</button>
         <button data-click="enrollFace" data-arg="${s.id}">${s.face ? 'Refazer rosto' : 'Cadastrar rosto'}</button>
         ${s.face ? `<button data-click="removeFace" data-arg="${s.id}">Remover rosto</button>` : ''}
         <button class="btn-danger" data-click="deleteStudent" data-arg="${s.id}">Excluir</button>

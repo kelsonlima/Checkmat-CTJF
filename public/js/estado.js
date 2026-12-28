@@ -46,6 +46,9 @@ function normalizeState(raw) {
       ? f.map(String).map(feature => feature === 'Apenas Jiu-Jitsu' ? 'Jiu Jitsu' : feature)
       : base.settings.planFeatures[key];
   }
+  delete s.auth; // a antiga senha do administrador não é mais usada
+  delete s.profs;
+  delete s.profPhoto;
   const arr = v => (Array.isArray(v) ? v : []);
   // Números e datas vindos do banco ou de um backup nunca entram como texto livre na tela.
   const num = (v, padrao = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : padrao);

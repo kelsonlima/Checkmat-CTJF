@@ -29,6 +29,7 @@ const ACTIONS = {
   editStudent: el => editStudent(el.dataset.arg),
   exportBackup: () => exportBackup(),
   exportRevenueCsv: () => exportRevenueCsv(),
+  filterGraduation: () => renderGraduation(),
   focusPassword: () => $('authPass').focus(),
   forgotPassword: () => forgotPassword(),
   importBackup: (el, event) => importBackup(event),

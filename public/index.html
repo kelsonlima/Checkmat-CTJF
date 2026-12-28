@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/checkmat-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/componentes.css" />
   <link rel="stylesheet" href="css/topo.css" />
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/painel.css" />
   <link rel="stylesheet" href="css/planos.css" />
   <link rel="stylesheet" href="css/utilitarios.css" />
+  <link rel="stylesheet" href="css/inicio.css" />
 </head>
 <body>
 
@@ -27,12 +28,15 @@
         <img class="brand-logo" src="assets/img/checkmat-logo.png" alt="" />
         <img class="brand-wordmark" src="assets/img/checkmat-wordmark.png" alt="Checkmat CTJF" />
       </a>
-      <nav class="top-nav" aria-label="Seções do site">
+      <nav id="landingNav" class="top-nav" aria-label="Seções do site">
         <a class="active" href="#inicio">Início</a>
         <a href="#contato">Unidades</a>
         <a href="#plans">Planos</a>
         <a href="#matricula">Matrícula</a>
       </nav>
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="landingNav">
+        <span></span><span></span><span></span>
+      </button>
       <div class="topbar-actions">
         <button class="btn-primary" data-click="openLogin">ENTRAR</button>
       </div>
@@ -78,7 +82,11 @@
           <span class="tag">Área do Aluno</span>
           <h2>Entrar</h2>
           <p class="u-text-14 u-mt-0 muted">Entre com sua conta Google, ou com login e senha. Se ainda não tem cadastro, você faz a matrícula.</p>
-          <button class="u-full google-btn" data-click="loginGoogle">Entrar com Google</button>
+          <button class="u-full btn-wa" data-click="openCheckin">Check-in por reconhecimento facial</button>
+          <hr class="sep" />
+          <button class="u-full google-btn" data-click="loginGoogle" aria-label="Entrar com Google">
+            <img src="assets/img/botao-google-neon.png" alt="" />
+          </button>
           <p class="u-text-13 muted auth-or">ou use login e senha</p>
           <div class="form-grid">
             <label class="field"><span>Login</span><input id="authLogin" placeholder="Digite aqui seu login" autocomplete="username" data-enter="focusPassword" /></label>
@@ -343,6 +351,10 @@
       <!-- GRADUATION -->
       <div id="tab-graduation" class="panel hidden">
         <h2 class="panel-title">Graduação — Ciclo de 70 Aulas</h2>
+        <div class="graduation-search">
+          <label for="gradSearch">Pesquisar aluno</label>
+          <input id="gradSearch" type="search" placeholder="Digite o nome, login ou CPF" autocomplete="off" data-input="filterGraduation" />
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -611,5 +623,6 @@
   <script src="js/eventos.js?v=20261228-4" defer></script>
   <script src="js/main.js?v=20261228-4" defer></script>
   <script type="module" src="js/firebase/nuvem.js?v=20261228-4"></script>
+  <script src="js/visual.js?v=20261228-4" defer></script>
 </body>
 </html>
